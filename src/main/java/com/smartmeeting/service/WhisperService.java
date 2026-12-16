@@ -76,16 +76,35 @@ public class WhisperService {
             }
             try {
                 byte[] wav = Files.readAllBytes(wavFile);
-                int dataStart = Math.min(44, wav.length);
-                long bytes = wav.length - dataStart;
+                // 解析 RIFF 块，定位真正的 data 块（FFmpeg 输出在 data 前可能带有 LIST/INFO 元数据块）
+                int dataStart = -1;
+                int dataEnd = -1;
+                if (wav.length > 12 && wav[0] == 'R' && wav[1] == 'I' && wav[2] == 'F' && wav[3] == 'F') {
+                    int pos = 12;
+                    while (pos + 8 <= wav.length) {
+                        String id = new String(wav, pos, 4, StandardCharsets.US_ASCII);
+                        long size = (wav[pos + 4] & 0xFFL) | ((wav[pos + 5] & 0xFFL) << 8)
+                                | ((wav[pos + 6] & 0xFFL) << 16) | ((wav[pos + 7] & 0xFFL) << 24);
+                        if ("data".equals(id)) {
+                            dataStart = pos + 8;
+                            dataEnd = (int) Math.min(wav.length, dataStart + size);
+                            break;
+                        }
+                        pos += 8 + (int) size + (int) (size & 1);
+                    }
+                }
+                if (dataStart < 0 || dataEnd <= dataStart) {
+                    throw new BusinessException("音频文件格式异常：未找到 PCM 数据块");
+                }
+                long bytes = dataEnd - dataStart;
                 // 16kHz 单声道 16bit PCM：每秒 32000 字节，短于 1.5 秒认为无有效语音
                 if (bytes < 32000L * 3 / 2) {
                     throw new BusinessException("录音时长过短（不足1.5秒），无法生成会议纪要");
                 }
                 // 静音检测：PCM 采样最大幅值过低说明麦克风没有采集到有效声音，避免 Whisper 在静音上产生幻觉文本
                 int maxAbs = 0;
-                for (int i = dataStart; i + 1 < wav.length; i += 2) {
-                    int sample = (short) ((wav[i] & 0xFF) | (wav[i + 1] << 8));
+                for (int i = dataStart; i + 1 < dataEnd; i += 2) {
+                    int sample = (short) ((wav[i] & 0xFF) | ((wav[i + 1] & 0xFF) << 8));
                     int abs = Math.abs(sample);
                     if (abs > maxAbs) {
                         maxAbs = abs;
@@ -120,7 +139,7 @@ public class WhisperService {
             {"充职", "充值"}, {"计要", "纪要"}, {"既要", "纪要"},
             {"蓄费", "续费"}, {"序费", "续费"}, {"序废", "续费"},
             {"颜泽涛", "闫泽韬"}, {"颜泽套", "闫泽韬"}, {"沿泽套", "闫泽韬"}, {"闫泽套", "闫泽韬"},
-            {"姚士雄", "姚世雄"}, {"向标题出", "向标提出"}, {"标题出了", "向标提出了"}
+            {"姚士雄", "姚世雄"}, {"向标题出", "向标提出"}, {"标题出了", "向标提出了"}, {"项标", "向标"}
     };
 
     /** 整理 Whisper 输出：繁转简、热词纠错、行内多个空格转为中文逗号，行尾补齐句号。 */
