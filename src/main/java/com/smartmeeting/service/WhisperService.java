@@ -33,7 +33,8 @@ public class WhisperService {
         List<String> cmd = new ArrayList<>();
         cmd.add(exe.toString());
         cmd.add("-m");
-        cmd.add(model.toString());
+        // 注意：whisper.cpp 在 Windows 下对含中文的绝对模型路径解析异常，这里使用相对 Release 目录的路径
+        cmd.add(dir.relativize(model.toAbsolutePath()).toString());
         cmd.add("-f");
         cmd.add(wavFile.toAbsolutePath().toString());
         cmd.add("-l");
@@ -73,10 +74,40 @@ public class WhisperService {
             if (!Files.isRegularFile(outTxt)) {
                 throw new BusinessException("Whisper 未生成转写文件，日志：" + tail(log.toString(), 300));
             }
+            try {
+                byte[] wav = Files.readAllBytes(wavFile);
+                int dataStart = Math.min(44, wav.length);
+                long bytes = wav.length - dataStart;
+                // 16kHz 单声道 16bit PCM：每秒 32000 字节，短于 1.5 秒认为无有效语音
+                if (bytes < 32000L * 3 / 2) {
+                    throw new BusinessException("录音时长过短（不足1.5秒），无法生成会议纪要");
+                }
+                // 静音检测：PCM 采样最大幅值过低说明麦克风没有采集到有效声音，避免 Whisper 在静音上产生幻觉文本
+                int maxAbs = 0;
+                for (int i = dataStart; i + 1 < wav.length; i += 2) {
+                    int sample = (short) ((wav[i] & 0xFF) | (wav[i + 1] << 8));
+                    int abs = Math.abs(sample);
+                    if (abs > maxAbs) {
+                        maxAbs = abs;
+                    }
+                }
+                if (maxAbs < 200) {
+                    throw new BusinessException("录音为静音（麦克风未采集到有效声音，峰值 " + maxAbs
+                            + "），请检查麦克风设备/权限，或改用“导入录音生成纪要”");
+                }
+            } catch (IOException ignored) {
+            }
             String raw = Files.readString(outTxt, StandardCharsets.UTF_8);
             String text = formatTranscript(raw);
             if (text.isBlank()) {
                 throw new BusinessException("未能从录音中识别到有效语音内容");
+            }
+            // 过滤 Whisper 在静音/噪声上常见的幻觉文本
+            String compact = text.replaceAll("[\\s，。,.！!？?：:；;]", "");
+            if (compact.contains("Amara") || compact.contains("字幕由") || compact.contains("请不吝")
+                    || compact.contains("点赞") || compact.contains("订阅") || compact.contains("感谢收看")
+                    || compact.length() < 4) {
+                throw new BusinessException("未能从录音中识别到有效语音内容（仅检测到无意义音节或静音）");
             }
             return text;
         } catch (IOException | InterruptedException e) {

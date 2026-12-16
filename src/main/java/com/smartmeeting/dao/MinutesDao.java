@@ -39,7 +39,9 @@ public class MinutesDao {
         String sql = "SELECT mi.*, m.start_time, m.host_name FROM minutes mi LEFT JOIN meeting m ON mi.meeting_id=m.id "
                 + "WHERE mi.title LIKE ? OR mi.content LIKE ? ORDER BY mi.create_time DESC";
         try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            String like = "%" + keyword + "%";
+            // 转义 LIKE 通配符，保证用户输入的关键字按字面量匹配（% 与 _ 不作为通配符）
+            String escaped = keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+            String like = "%" + escaped + "%";
             ps.setString(1, like);
             ps.setString(2, like);
             try (ResultSet rs = ps.executeQuery()) {
