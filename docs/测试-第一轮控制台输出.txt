@@ -1,0 +1,813 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.smartmeeting:smart-meeting >-------------------
+[INFO] Building ���ܻ���ϵͳ 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/jupiter/junit-jupiter/5.10.2/junit-jupiter-5.10.2.jar
+Progress (1): 6.4 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/jupiter/junit-jupiter/5.10.2/junit-jupiter-5.10.2.jar (6.4 kB at 11 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/jupiter/junit-jupiter-api/5.10.2/junit-jupiter-api-5.10.2.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-commons/1.10.2/junit-platform-commons-1.10.2.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/jupiter/junit-jupiter-engine/5.10.2/junit-jupiter-engine-5.10.2.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-engine/1.10.2/junit-platform-engine-1.10.2.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/jupiter/junit-jupiter-params/5.10.2/junit-jupiter-params-5.10.2.jar
+Progress (1): 16/106 kB
+Progress (1): 33/106 kB
+Progress (1): 49/106 kB
+Progress (1): 66/106 kB
+Progress (1): 82/106 kB
+Progress (1): 98/106 kB
+Progress (1): 106 kB   
+Progress (2): 106 kB | 1.9/211 kB
+Progress (2): 106 kB | 18/211 kB 
+Progress (2): 106 kB | 35/211 kB
+Progress (2): 106 kB | 51/211 kB
+Progress (3): 106 kB | 51/211 kB | 4.8/245 kB
+                                             
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-commons/1.10.2/junit-platform-commons-1.10.2.jar (106 kB at 548 kB/s)
+Progress (2): 67/211 kB | 4.8/245 kB
+Progress (2): 67/211 kB | 21/245 kB 
+Progress (2): 67/211 kB | 38/245 kB
+Progress (2): 67/211 kB | 54/245 kB
+Progress (3): 67/211 kB | 54/245 kB | 16/586 kB
+Progress (3): 67/211 kB | 54/245 kB | 20/586 kB
+Progress (3): 84/211 kB | 54/245 kB | 20/586 kB
+Progress (3): 84/211 kB | 54/245 kB | 32/586 kB
+Progress (3): 84/211 kB | 54/245 kB | 41/586 kB
+Progress (3): 100/211 kB | 54/245 kB | 41/586 kB
+Progress (3): 100/211 kB | 54/245 kB | 48/586 kB
+Progress (3): 100/211 kB | 54/245 kB | 53/586 kB
+Progress (3): 100/211 kB | 70/245 kB | 53/586 kB
+Progress (3): 100/211 kB | 87/245 kB | 53/586 kB
+Progress (3): 117/211 kB | 87/245 kB | 53/586 kB
+Progress (3): 133/211 kB | 87/245 kB | 53/586 kB
+Progress (3): 133/211 kB | 103/245 kB | 53/586 kB
+Progress (3): 149/211 kB | 103/245 kB | 53/586 kB
+Progress (3): 149/211 kB | 103/245 kB | 65/586 kB
+Progress (3): 166/211 kB | 103/245 kB | 65/586 kB
+Progress (3): 166/211 kB | 103/245 kB | 81/586 kB
+Progress (3): 182/211 kB | 103/245 kB | 81/586 kB
+Progress (3): 182/211 kB | 103/245 kB | 85/586 kB
+Progress (3): 199/211 kB | 103/245 kB | 85/586 kB
+Progress (3): 199/211 kB | 103/245 kB | 97/586 kB
+Progress (3): 199/211 kB | 103/245 kB | 100/586 kB
+Progress (3): 211 kB | 103/245 kB | 100/586 kB    
+Progress (3): 211 kB | 120/245 kB | 100/586 kB
+Progress (4): 211 kB | 120/245 kB | 100/586 kB | 7.3/205 kB
+Progress (4): 211 kB | 120/245 kB | 100/586 kB | 11/205 kB 
+Progress (4): 211 kB | 136/245 kB | 100/586 kB | 11/205 kB
+Progress (4): 211 kB | 136/245 kB | 100/586 kB | 27/205 kB
+Progress (4): 211 kB | 152/245 kB | 100/586 kB | 27/205 kB
+Progress (4): 211 kB | 152/245 kB | 100/586 kB | 43/205 kB
+Progress (4): 211 kB | 169/245 kB | 100/586 kB | 43/205 kB
+Progress (4): 211 kB | 185/245 kB | 100/586 kB | 43/205 kB
+Progress (4): 211 kB | 201/245 kB | 100/586 kB | 43/205 kB
+Progress (4): 211 kB | 218/245 kB | 100/586 kB | 43/205 kB
+Progress (4): 211 kB | 218/245 kB | 114/586 kB | 43/205 kB
+Progress (4): 211 kB | 218/245 kB | 114/586 kB | 60/205 kB
+Progress (4): 211 kB | 218/245 kB | 130/586 kB | 60/205 kB
+Progress (4): 211 kB | 234/245 kB | 130/586 kB | 60/205 kB
+Progress (4): 211 kB | 234/245 kB | 139/586 kB | 60/205 kB
+Progress (4): 211 kB | 234/245 kB | 147/586 kB | 60/205 kB
+Progress (4): 211 kB | 234/245 kB | 154/586 kB | 60/205 kB
+Progress (4): 211 kB | 245 kB | 154/586 kB | 60/205 kB    
+Progress (4): 211 kB | 245 kB | 163/586 kB | 60/205 kB
+Progress (4): 211 kB | 245 kB | 179/586 kB | 60/205 kB
+Progress (4): 211 kB | 245 kB | 179/586 kB | 76/205 kB
+Progress (4): 211 kB | 245 kB | 196/586 kB | 76/205 kB
+Progress (4): 211 kB | 245 kB | 196/586 kB | 93/205 kB
+Progress (4): 211 kB | 245 kB | 199/586 kB | 93/205 kB
+Progress (4): 211 kB | 245 kB | 205/586 kB | 93/205 kB
+Progress (4): 211 kB | 245 kB | 216/586 kB | 93/205 kB
+Progress (4): 211 kB | 245 kB | 224/586 kB | 93/205 kB
+Progress (4): 211 kB | 245 kB | 234/586 kB | 93/205 kB
+Progress (4): 211 kB | 245 kB | 234/586 kB | 109/205 kB
+Progress (4): 211 kB | 245 kB | 240/586 kB | 109/205 kB
+Progress (4): 211 kB | 245 kB | 251/586 kB | 109/205 kB
+Progress (4): 211 kB | 245 kB | 256/586 kB | 109/205 kB
+Progress (4): 211 kB | 245 kB | 263/586 kB | 109/205 kB
+Progress (4): 211 kB | 245 kB | 266/586 kB | 109/205 kB
+Progress (4): 211 kB | 245 kB | 276/586 kB | 109/205 kB
+Progress (4): 211 kB | 245 kB | 276/586 kB | 125/205 kB
+Progress (4): 211 kB | 245 kB | 280/586 kB | 125/205 kB
+Progress (4): 211 kB | 245 kB | 291/586 kB | 125/205 kB
+Progress (4): 211 kB | 245 kB | 307/586 kB | 125/205 kB
+Progress (4): 211 kB | 245 kB | 323/586 kB | 125/205 kB
+Progress (4): 211 kB | 245 kB | 323/586 kB | 142/205 kB
+Progress (4): 211 kB | 245 kB | 329/586 kB | 142/205 kB
+Progress (4): 211 kB | 245 kB | 329/586 kB | 158/205 kB
+Progress (4): 211 kB | 245 kB | 329/586 kB | 174/205 kB
+Progress (4): 211 kB | 245 kB | 329/586 kB | 191/205 kB
+Progress (4): 211 kB | 245 kB | 329/586 kB | 205 kB    
+Progress (4): 211 kB | 245 kB | 343/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 352/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 365/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 376/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 392/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 395/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 400/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 407/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 418/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 425/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 431/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 442/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 444/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 458/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 471/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 483/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 489/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 499/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 505/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 510/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 518/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 527/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 531/586 kB | 205 kB
+Progress (4): 211 kB | 245 kB | 538/586 kB | 205 kB
+                                                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/jupiter/junit-jupiter-api/5.10.2/junit-jupiter-api-5.10.2.jar (211 kB at 619 kB/s)
+Progress (3): 245 kB | 550/586 kB | 205 kB
+Progress (3): 245 kB | 556/586 kB | 205 kB
+Progress (3): 245 kB | 565/586 kB | 205 kB
+Progress (3): 245 kB | 573/586 kB | 205 kB
+Progress (3): 245 kB | 577/586 kB | 205 kB
+Progress (3): 245 kB | 586 kB | 205 kB    
+                                      
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/jupiter/junit-jupiter-engine/5.10.2/junit-jupiter-engine-5.10.2.jar (245 kB at 667 kB/s)
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-engine/1.10.2/junit-platform-engine-1.10.2.jar (205 kB at 492 kB/s)
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/jupiter/junit-jupiter-params/5.10.2/junit-jupiter-params-5.10.2.jar (586 kB at 1.3 MB/s)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ smart-meeting ---
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ smart-meeting ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 26 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ smart-meeting ---
+[INFO] skip non existing resourceDirectory D:\doubaowork\�������\2026-12-11_���ܻ���ϵͳ\smart-meeting\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ smart-meeting ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ smart-meeting ---
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/maven-surefire-common/3.2.5/maven-surefire-common-3.2.5.pom
+Progress (1): 4.9/6.2 kB
+Progress (1): 6.2 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/maven-surefire-common/3.2.5/maven-surefire-common-3.2.5.pom (6.2 kB at 30 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-api/3.2.5/surefire-api-3.2.5.pom
+Progress (1): 1.9/3.5 kB
+Progress (1): 3.5 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-api/3.2.5/surefire-api-3.2.5.pom (3.5 kB at 22 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-logger-api/3.2.5/surefire-logger-api-3.2.5.pom
+Progress (1): 3.3 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-logger-api/3.2.5/surefire-logger-api-3.2.5.pom (3.3 kB at 20 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-shared-utils/3.2.5/surefire-shared-utils-3.2.5.pom
+Progress (1): 1.9/4.1 kB
+Progress (1): 4.1 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-shared-utils/3.2.5/surefire-shared-utils-3.2.5.pom (4.1 kB at 28 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-extensions-api/3.2.5/surefire-extensions-api-3.2.5.pom
+Progress (1): 3.3 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-extensions-api/3.2.5/surefire-extensions-api-3.2.5.pom (3.3 kB at 16 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-booter/3.2.5/surefire-booter-3.2.5.pom
+Progress (1): 4.5 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-booter/3.2.5/surefire-booter-3.2.5.pom (4.5 kB at 28 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-extensions-spi/3.2.5/surefire-extensions-spi-3.2.5.pom
+Progress (1): 1.8 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-extensions-spi/3.2.5/surefire-extensions-spi-3.2.5.pom (1.8 kB at 12 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-util/1.0.0.v20140518/aether-util-1.0.0.v20140518.pom
+Progress (1): 2.2 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-util/1.0.0.v20140518/aether-util-1.0.0.v20140518.pom (2.2 kB at 15 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether/1.0.0.v20140518/aether-1.0.0.v20140518.pom
+Progress (1): 16/30 kB
+Progress (1): 30 kB   
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether/1.0.0.v20140518/aether-1.0.0.v20140518.pom (30 kB at 183 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-api/1.0.0.v20140518/aether-api-1.0.0.v20140518.pom
+Progress (1): 1.9 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-api/1.0.0.v20140518/aether-api-1.0.0.v20140518.pom (1.9 kB at 10 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/shared/maven-common-artifact-filters/3.1.1/maven-common-artifact-filters-3.1.1.pom
+Progress (1): 5.8 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/shared/maven-common-artifact-filters/3.1.1/maven-common-artifact-filters-3.1.1.pom (5.8 kB at 36 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-artifact/3.2.5/maven-artifact-3.2.5.pom
+Progress (1): 1.9/2.3 kB
+Progress (1): 2.3 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-artifact/3.2.5/maven-artifact-3.2.5.pom (2.3 kB at 19 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven/3.2.5/maven-3.2.5.pom
+Progress (1): 6.3/22 kB
+Progress (1): 22 kB    
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven/3.2.5/maven-3.2.5.pom (22 kB at 168 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-parent/25/maven-parent-25.pom
+Progress (1): 16/37 kB
+Progress (1): 33/37 kB
+Progress (1): 37 kB   
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-parent/25/maven-parent-25.pom (37 kB at 209 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-core/3.2.5/maven-core-3.2.5.pom
+Progress (1): 3.4/8.1 kB
+Progress (1): 8.1 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-core/3.2.5/maven-core-3.2.5.pom (8.1 kB at 53 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-settings/3.2.5/maven-settings-3.2.5.pom
+Progress (1): 0.5/2.2 kB
+Progress (1): 2.2 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-settings/3.2.5/maven-settings-3.2.5.pom (2.2 kB at 16 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-settings-builder/3.2.5/maven-settings-builder-3.2.5.pom
+Progress (1): 2.6 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-settings-builder/3.2.5/maven-settings-builder-3.2.5.pom (2.6 kB at 14 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-interpolation/1.21/plexus-interpolation-1.21.pom
+Progress (1): 1.5 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-interpolation/1.21/plexus-interpolation-1.21.pom (1.5 kB at 9.4 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-components/1.3.1/plexus-components-1.3.1.pom
+Progress (1): 3.1 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-components/1.3.1/plexus-components-1.3.1.pom (3.1 kB at 20 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/sonatype/plexus/plexus-sec-dispatcher/1.3/plexus-sec-dispatcher-1.3.pom
+Progress (1): 3.0 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/sonatype/plexus/plexus-sec-dispatcher/1.3/plexus-sec-dispatcher-1.3.pom (3.0 kB at 24 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-repository-metadata/3.2.5/maven-repository-metadata-3.2.5.pom
+Progress (1): 1.9/2.2 kB
+Progress (1): 2.2 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-repository-metadata/3.2.5/maven-repository-metadata-3.2.5.pom (2.2 kB at 16 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-plugin-api/3.2.5/maven-plugin-api-3.2.5.pom
+Progress (1): 3.0 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-plugin-api/3.2.5/maven-plugin-api-3.2.5.pom (3.0 kB at 20 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M2/org.eclipse.sisu.plexus-0.9.0.M2.pom
+Progress (1): 1.9/15 kB
+Progress (1): 15 kB    
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/sisu/org.eclipse.sisu.plexus/0.9.0.M2/org.eclipse.sisu.plexus-0.9.0.M2.pom (15 kB at 38 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/sisu/sisu-plexus/0.9.0.M2/sisu-plexus-0.9.0.M2.pom
+Progress (1): 1.9/15 kB
+Progress (1): 15 kB    
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/sisu/sisu-plexus/0.9.0.M2/sisu-plexus-0.9.0.M2.pom (15 kB at 91 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.pom
+Progress (1): 1.9/13 kB
+Progress (1): 13 kB    
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/javax/annotation/javax.annotation-api/1.2/javax.annotation-api-1.2.pom (13 kB at 86 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/net/java/jvnet-parent/3/jvnet-parent-3.pom
+Progress (1): 1.9/4.8 kB
+Progress (1): 4.8 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/net/java/jvnet-parent/3/jvnet-parent-3.pom (4.8 kB at 41 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/javax/enterprise/cdi-api/1.2/cdi-api-1.2.pom
+Progress (1): 6.3 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/javax/enterprise/cdi-api/1.2/cdi-api-1.2.pom (6.3 kB at 47 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/jboss/weld/weld-parent/26/weld-parent-26.pom
+Progress (1): 16/32 kB
+Progress (1): 32 kB   
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/jboss/weld/weld-parent/26/weld-parent-26.pom (32 kB at 45 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M2/org.eclipse.sisu.inject-0.9.0.M2.pom
+Progress (1): 16/17 kB
+Progress (1): 17 kB   
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/sisu/org.eclipse.sisu.inject/0.9.0.M2/org.eclipse.sisu.inject-0.9.0.M2.pom (17 kB at 29 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/sisu/sisu-inject/0.9.0.M2/sisu-inject-0.9.0.M2.pom
+Progress (1): 15 kB
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/sisu/sisu-inject/0.9.0.M2/sisu-inject-0.9.0.M2.pom (15 kB at 34 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-component-annotations/2.1.0/plexus-component-annotations-2.1.0.pom
+Progress (1): 750 B
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-component-annotations/2.1.0/plexus-component-annotations-2.1.0.pom (750 B at 5.6 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-containers/2.1.0/plexus-containers-2.1.0.pom
+Progress (1): 4.8 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-containers/2.1.0/plexus-containers-2.1.0.pom (4.8 kB at 32 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.pom
+Progress (1): 7.9 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.pom (7.9 kB at 53 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-model-builder/3.2.5/maven-model-builder-3.2.5.pom
+Progress (1): 3.0 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-model-builder/3.2.5/maven-model-builder-3.2.5.pom (3.0 kB at 25 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-aether-provider/3.2.5/maven-aether-provider-3.2.5.pom
+Progress (1): 3.4/4.2 kB
+Progress (1): 4.2 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/maven-aether-provider/3.2.5/maven-aether-provider-3.2.5.pom (4.2 kB at 30 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-spi/1.0.0.v20140518/aether-spi-1.0.0.v20140518.pom
+Progress (1): 2.1 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-spi/1.0.0.v20140518/aether-spi-1.0.0.v20140518.pom (2.1 kB at 18 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-impl/1.0.0.v20140518/aether-impl-1.0.0.v20140518.pom
+Progress (1): 3.5 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-impl/1.0.0.v20140518/aether-impl-1.0.0.v20140518.pom (3.5 kB at 24 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/sonatype/sisu/sisu-guice/3.2.3/sisu-guice-3.2.3.pom
+Progress (1): 11 kB
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/sonatype/sisu/sisu-guice/3.2.3/sisu-guice-3.2.3.pom (11 kB at 93 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/sonatype/sisu/inject/guice-parent/3.2.3/guice-parent-3.2.3.pom
+Progress (1): 2.9/13 kB
+Progress (1): 13 kB    
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/sonatype/sisu/inject/guice-parent/3.2.3/guice-parent-3.2.3.pom (13 kB at 112 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/sonatype/forge/forge-parent/38/forge-parent-38.pom
+Progress (1): 6.3/19 kB
+Progress (1): 19 kB    
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/sonatype/forge/forge-parent/38/forge-parent-38.pom (19 kB at 110 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/com/google/guava/guava/16.0.1/guava-16.0.1.pom
+Progress (1): 1.9/6.1 kB
+Progress (1): 6.1 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/com/google/guava/guava/16.0.1/guava-16.0.1.pom (6.1 kB at 40 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/com/google/guava/guava-parent/16.0.1/guava-parent-16.0.1.pom
+Progress (1): 7.3/7.3 kB
+Progress (1): 7.3 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/com/google/guava/guava-parent/16.0.1/guava-parent-16.0.1.pom (7.3 kB at 45 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/commons-io/commons-io/2.15.1/commons-io-2.15.1.pom
+Progress (1): 4.9/20 kB
+Progress (1): 15/20 kB 
+Progress (1): 18/20 kB
+Progress (1): 20 kB   
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/commons-io/commons-io/2.15.1/commons-io-2.15.1.pom (20 kB at 56 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/commons/commons-parent/65/commons-parent-65.pom
+Progress (1): 16/78 kB
+Progress (1): 22/78 kB
+Progress (1): 39/78 kB
+Progress (1): 55/78 kB
+Progress (1): 66/78 kB
+Progress (1): 78 kB   
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/commons/commons-parent/65/commons-parent-65.pom (78 kB at 164 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/maven-surefire-common/3.2.5/maven-surefire-common-3.2.5.jar
+Progress (1): 4.8/308 kB
+Progress (1): 21/308 kB 
+Progress (1): 38/308 kB
+Progress (1): 54/308 kB
+Progress (1): 70/308 kB
+Progress (1): 87/308 kB
+Progress (1): 103/308 kB
+Progress (1): 120/308 kB
+Progress (1): 136/308 kB
+Progress (1): 152/308 kB
+Progress (1): 169/308 kB
+Progress (1): 185/308 kB
+Progress (1): 201/308 kB
+Progress (1): 218/308 kB
+Progress (1): 234/308 kB
+Progress (1): 251/308 kB
+Progress (1): 267/308 kB
+Progress (1): 283/308 kB
+Progress (1): 300/308 kB
+Progress (1): 308 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/maven-surefire-common/3.2.5/maven-surefire-common-3.2.5.jar (308 kB at 1.4 MB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-api/3.2.5/surefire-api-3.2.5.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-logger-api/3.2.5/surefire-logger-api-3.2.5.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-booter/3.2.5/surefire-booter-3.2.5.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-extensions-api/3.2.5/surefire-extensions-api-3.2.5.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-extensions-spi/3.2.5/surefire-extensions-spi-3.2.5.jar
+Progress (1): 14 kB
+Progress (2): 14 kB | 0.5/118 kB
+Progress (2): 14 kB | 17/118 kB 
+Progress (2): 14 kB | 33/118 kB
+Progress (2): 14 kB | 50/118 kB
+Progress (2): 14 kB | 66/118 kB
+Progress (2): 14 kB | 82/118 kB
+Progress (3): 14 kB | 82/118 kB | 8.2 kB
+Progress (3): 14 kB | 99/118 kB | 8.2 kB
+Progress (3): 14 kB | 115/118 kB | 8.2 kB
+Progress (3): 14 kB | 118 kB | 8.2 kB    
+Progress (4): 14 kB | 118 kB | 8.2 kB | 16/26 kB
+Progress (4): 14 kB | 118 kB | 8.2 kB | 26 kB   
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 4.8/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 21/171 kB 
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 38/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 54/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 70/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 87/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 103/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 120/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 136/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 152/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 169/171 kB
+Progress (5): 14 kB | 118 kB | 8.2 kB | 26 kB | 171 kB    
+                                                      
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-extensions-api/3.2.5/surefire-extensions-api-3.2.5.jar (26 kB at 143 kB/s)
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-extensions-spi/3.2.5/surefire-extensions-spi-3.2.5.jar (8.2 kB at 45 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-api/1.0.0.v20140518/aether-api-1.0.0.v20140518.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-util/1.0.0.v20140518/aether-util-1.0.0.v20140518.jar
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-logger-api/3.2.5/surefire-logger-api-3.2.5.jar (14 kB at 72 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/shared/maven-common-artifact-filters/3.1.1/maven-common-artifact-filters-3.1.1.jar
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-api/3.2.5/surefire-api-3.2.5.jar (171 kB at 820 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar
+Progress (2): 118 kB | 3.4/61 kB
+Progress (3): 118 kB | 3.4/61 kB | 4.8/146 kB
+Progress (3): 118 kB | 6.5/61 kB | 4.8/146 kB
+Progress (3): 118 kB | 6.5/61 kB | 21/146 kB 
+Progress (3): 118 kB | 23/61 kB | 21/146 kB 
+Progress (3): 118 kB | 23/61 kB | 38/146 kB
+Progress (3): 118 kB | 39/61 kB | 38/146 kB
+Progress (3): 118 kB | 39/61 kB | 54/146 kB
+Progress (3): 118 kB | 56/61 kB | 54/146 kB
+Progress (3): 118 kB | 61 kB | 54/146 kB   
+Progress (3): 118 kB | 61 kB | 70/146 kB
+Progress (3): 118 kB | 61 kB | 87/146 kB
+Progress (3): 118 kB | 61 kB | 103/146 kB
+Progress (4): 118 kB | 61 kB | 103/146 kB | 16/501 kB
+Progress (4): 118 kB | 61 kB | 103/146 kB | 33/501 kB
+Progress (4): 118 kB | 61 kB | 103/146 kB | 49/501 kB
+Progress (4): 118 kB | 61 kB | 103/146 kB | 66/501 kB
+Progress (4): 118 kB | 61 kB | 103/146 kB | 74/501 kB
+Progress (4): 118 kB | 61 kB | 103/146 kB | 82/501 kB
+Progress (4): 118 kB | 61 kB | 103/146 kB | 91/501 kB
+Progress (4): 118 kB | 61 kB | 120/146 kB | 91/501 kB
+Progress (4): 118 kB | 61 kB | 120/146 kB | 98/501 kB
+Progress (4): 118 kB | 61 kB | 120/146 kB | 115/501 kB
+Progress (4): 118 kB | 61 kB | 135/146 kB | 115/501 kB
+Progress (4): 118 kB | 61 kB | 135/146 kB | 131/501 kB
+Progress (4): 118 kB | 61 kB | 135/146 kB | 135/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 135/501 kB    
+Progress (4): 118 kB | 61 kB | 146 kB | 152/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 164/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 180/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 197/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 208/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 213/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 228/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 229/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 244/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 246/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 262/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 274/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 279/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 289/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 298/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 311/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 325/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 340/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 356/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 359/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 375/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 377/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 391/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 393/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 405/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 415/501 kB
+Progress (4): 118 kB | 61 kB | 146 kB | 426/501 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 426/501 kB | 1.9/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 426/501 kB | 18/136 kB 
+Progress (5): 118 kB | 61 kB | 146 kB | 426/501 kB | 35/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 426/501 kB | 51/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 426/501 kB | 67/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 442/501 kB | 67/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 447/501 kB | 67/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 459/501 kB | 67/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 475/501 kB | 67/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 481/501 kB | 67/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 492/501 kB | 67/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 501 kB | 67/136 kB    
+Progress (5): 118 kB | 61 kB | 146 kB | 501 kB | 84/136 kB
+Progress (5): 118 kB | 61 kB | 146 kB | 501 kB | 100/136 kB
+                                                           
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/shared/maven-common-artifact-filters/3.1.1/maven-common-artifact-filters-3.1.1.jar (61 kB at 172 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-shared-utils/3.2.5/surefire-shared-utils-3.2.5.jar
+Progress (4): 118 kB | 146 kB | 501 kB | 117/136 kB
+Progress (4): 118 kB | 146 kB | 501 kB | 133/136 kB
+Progress (4): 118 kB | 146 kB | 501 kB | 136 kB    
+                                               
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-util/1.0.0.v20140518/aether-util-1.0.0.v20140518.jar (146 kB at 373 kB/s)
+Progress (4): 118 kB | 501 kB | 136 kB | 0/2.4 MB
+Progress (4): 118 kB | 501 kB | 136 kB | 0/2.4 MB
+                                                 
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-booter/3.2.5/surefire-booter-3.2.5.jar (118 kB at 287 kB/s)
+Progress (3): 501 kB | 136 kB | 0/2.4 MB
+Progress (3): 501 kB | 136 kB | 0/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.1/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.1/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.1/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.1/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.1/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.1/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.2/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.2/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.2/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.2/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.2/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.2/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.3/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.3/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.3/2.4 MB
+Progress (3): 501 kB | 136 kB | 0.3/2.4 MB
+                                          
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/eclipse/aether/aether-api/1.0.0.v20140518/aether-api-1.0.0.v20140518.jar (136 kB at 296 kB/s)
+Progress (2): 501 kB | 0.3/2.4 MB
+Progress (2): 501 kB | 0.3/2.4 MB
+Progress (2): 501 kB | 0.4/2.4 MB
+Progress (2): 501 kB | 0.4/2.4 MB
+Progress (2): 501 kB | 0.4/2.4 MB
+Progress (2): 501 kB | 0.4/2.4 MB
+Progress (2): 501 kB | 0.4/2.4 MB
+Progress (2): 501 kB | 0.4/2.4 MB
+Progress (2): 501 kB | 0.5/2.4 MB
+Progress (2): 501 kB | 0.5/2.4 MB
+Progress (2): 501 kB | 0.5/2.4 MB
+Progress (2): 501 kB | 0.5/2.4 MB
+Progress (2): 501 kB | 0.5/2.4 MB
+Progress (2): 501 kB | 0.5/2.4 MB
+Progress (2): 501 kB | 0.6/2.4 MB
+Progress (2): 501 kB | 0.6/2.4 MB
+Progress (2): 501 kB | 0.6/2.4 MB
+Progress (2): 501 kB | 0.6/2.4 MB
+Progress (2): 501 kB | 0.6/2.4 MB
+Progress (2): 501 kB | 0.6/2.4 MB
+Progress (2): 501 kB | 0.7/2.4 MB
+Progress (2): 501 kB | 0.7/2.4 MB
+Progress (2): 501 kB | 0.7/2.4 MB
+Progress (2): 501 kB | 0.7/2.4 MB
+Progress (2): 501 kB | 0.7/2.4 MB
+Progress (2): 501 kB | 0.7/2.4 MB
+Progress (2): 501 kB | 0.8/2.4 MB
+Progress (2): 501 kB | 0.8/2.4 MB
+Progress (2): 501 kB | 0.8/2.4 MB
+Progress (2): 501 kB | 0.8/2.4 MB
+Progress (2): 501 kB | 0.8/2.4 MB
+Progress (2): 501 kB | 0.8/2.4 MB
+Progress (2): 501 kB | 0.9/2.4 MB
+Progress (2): 501 kB | 0.9/2.4 MB
+Progress (2): 501 kB | 0.9/2.4 MB
+Progress (2): 501 kB | 0.9/2.4 MB
+Progress (2): 501 kB | 0.9/2.4 MB
+Progress (2): 501 kB | 0.9/2.4 MB
+Progress (2): 501 kB | 0.9/2.4 MB
+Progress (2): 501 kB | 1.0/2.4 MB
+Progress (2): 501 kB | 1.0/2.4 MB
+Progress (2): 501 kB | 1.0/2.4 MB
+Progress (2): 501 kB | 1.0/2.4 MB
+Progress (2): 501 kB | 1.0/2.4 MB
+Progress (2): 501 kB | 1.0/2.4 MB
+Progress (2): 501 kB | 1.1/2.4 MB
+Progress (2): 501 kB | 1.1/2.4 MB
+Progress (2): 501 kB | 1.1/2.4 MB
+Progress (2): 501 kB | 1.1/2.4 MB
+Progress (2): 501 kB | 1.1/2.4 MB
+Progress (2): 501 kB | 1.1/2.4 MB
+Progress (2): 501 kB | 1.2/2.4 MB
+Progress (2): 501 kB | 1.2/2.4 MB
+Progress (2): 501 kB | 1.2/2.4 MB
+Progress (2): 501 kB | 1.2/2.4 MB
+Progress (2): 501 kB | 1.2/2.4 MB
+Progress (2): 501 kB | 1.2/2.4 MB
+Progress (2): 501 kB | 1.3/2.4 MB
+Progress (2): 501 kB | 1.3/2.4 MB
+Progress (2): 501 kB | 1.3/2.4 MB
+Progress (2): 501 kB | 1.3/2.4 MB
+Progress (2): 501 kB | 1.3/2.4 MB
+Progress (2): 501 kB | 1.3/2.4 MB
+Progress (2): 501 kB | 1.4/2.4 MB
+Progress (2): 501 kB | 1.4/2.4 MB
+Progress (2): 501 kB | 1.4/2.4 MB
+Progress (2): 501 kB | 1.4/2.4 MB
+Progress (2): 501 kB | 1.4/2.4 MB
+Progress (2): 501 kB | 1.4/2.4 MB
+Progress (2): 501 kB | 1.5/2.4 MB
+Progress (2): 501 kB | 1.5/2.4 MB
+Progress (2): 501 kB | 1.5/2.4 MB
+Progress (2): 501 kB | 1.5/2.4 MB
+Progress (2): 501 kB | 1.5/2.4 MB
+Progress (2): 501 kB | 1.5/2.4 MB
+Progress (2): 501 kB | 1.6/2.4 MB
+Progress (2): 501 kB | 1.6/2.4 MB
+Progress (2): 501 kB | 1.6/2.4 MB
+Progress (2): 501 kB | 1.6/2.4 MB
+Progress (2): 501 kB | 1.6/2.4 MB
+Progress (2): 501 kB | 1.6/2.4 MB
+Progress (2): 501 kB | 1.7/2.4 MB
+Progress (2): 501 kB | 1.7/2.4 MB
+Progress (2): 501 kB | 1.7/2.4 MB
+Progress (2): 501 kB | 1.7/2.4 MB
+Progress (2): 501 kB | 1.7/2.4 MB
+Progress (2): 501 kB | 1.7/2.4 MB
+Progress (2): 501 kB | 1.8/2.4 MB
+Progress (2): 501 kB | 1.8/2.4 MB
+Progress (2): 501 kB | 1.8/2.4 MB
+Progress (2): 501 kB | 1.8/2.4 MB
+Progress (2): 501 kB | 1.8/2.4 MB
+Progress (2): 501 kB | 1.8/2.4 MB
+Progress (2): 501 kB | 1.9/2.4 MB
+Progress (2): 501 kB | 1.9/2.4 MB
+Progress (2): 501 kB | 1.9/2.4 MB
+Progress (2): 501 kB | 1.9/2.4 MB
+Progress (2): 501 kB | 1.9/2.4 MB
+Progress (2): 501 kB | 1.9/2.4 MB
+Progress (2): 501 kB | 1.9/2.4 MB
+Progress (2): 501 kB | 2.0/2.4 MB
+Progress (2): 501 kB | 2.0/2.4 MB
+Progress (2): 501 kB | 2.0/2.4 MB
+Progress (2): 501 kB | 2.0/2.4 MB
+Progress (2): 501 kB | 2.0/2.4 MB
+Progress (2): 501 kB | 2.0/2.4 MB
+Progress (2): 501 kB | 2.1/2.4 MB
+Progress (2): 501 kB | 2.1/2.4 MB
+Progress (2): 501 kB | 2.1/2.4 MB
+Progress (2): 501 kB | 2.1/2.4 MB
+Progress (2): 501 kB | 2.1/2.4 MB
+Progress (2): 501 kB | 2.1/2.4 MB
+Progress (2): 501 kB | 2.2/2.4 MB
+Progress (2): 501 kB | 2.2/2.4 MB
+Progress (2): 501 kB | 2.2/2.4 MB
+Progress (2): 501 kB | 2.2/2.4 MB
+Progress (2): 501 kB | 2.2/2.4 MB
+                                 
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar (501 kB at 783 kB/s)
+Progress (1): 2.2/2.4 MB
+Progress (1): 2.3/2.4 MB
+Progress (1): 2.3/2.4 MB
+Progress (1): 2.3/2.4 MB
+Progress (1): 2.3/2.4 MB
+Progress (1): 2.3/2.4 MB
+Progress (1): 2.3/2.4 MB
+Progress (1): 2.4/2.4 MB
+Progress (1): 2.4/2.4 MB
+Progress (1): 2.4/2.4 MB
+Progress (1): 2.4/2.4 MB
+Progress (1): 2.4/2.4 MB
+Progress (1): 2.4 MB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-shared-utils/3.2.5/surefire-shared-utils-3.2.5.jar (2.4 MB at 3.3 MB/s)
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-junit-platform/3.2.5/surefire-junit-platform-3.2.5.pom
+Progress (1): 4.7 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-junit-platform/3.2.5/surefire-junit-platform-3.2.5.pom (4.7 kB at 13 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-providers/3.2.5/surefire-providers-3.2.5.pom
+Progress (1): 2.6 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-providers/3.2.5/surefire-providers-3.2.5.pom (2.6 kB at 7.6 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/common-java5/3.2.5/common-java5-3.2.5.pom
+Progress (1): 1.9/2.8 kB
+Progress (1): 2.8 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/common-java5/3.2.5/common-java5-3.2.5.pom (2.8 kB at 7.6 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.pom
+Progress (1): 3.0 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.pom (3.0 kB at 6.9 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.pom
+Progress (1): 3.2 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.pom (3.2 kB at 8.5 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.pom
+Progress (1): 1.7 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.pom (1.7 kB at 9.0 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.pom
+Progress (1): 2.8 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.pom (2.8 kB at 6.8 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-junit-platform/3.2.5/surefire-junit-platform-3.2.5.jar
+Progress (1): 16/27 kB
+Progress (1): 27 kB   
+                   
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/surefire-junit-platform/3.2.5/surefire-junit-platform-3.2.5.jar (27 kB at 34 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/common-java5/3.2.5/common-java5-3.2.5.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.jar
+Progress (1): 4.8/169 kB
+Progress (2): 4.8/169 kB | 7.7 kB
+Progress (2): 21/169 kB | 7.7 kB 
+Progress (3): 21/169 kB | 7.7 kB | 16/18 kB
+Progress (3): 38/169 kB | 7.7 kB | 16/18 kB
+Progress (3): 38/169 kB | 7.7 kB | 18 kB   
+Progress (4): 38/169 kB | 7.7 kB | 18 kB | 16/103 kB
+Progress (4): 54/169 kB | 7.7 kB | 18 kB | 16/103 kB
+Progress (4): 54/169 kB | 7.7 kB | 18 kB | 28/103 kB
+Progress (4): 70/169 kB | 7.7 kB | 18 kB | 28/103 kB
+Progress (4): 70/169 kB | 7.7 kB | 18 kB | 44/103 kB
+Progress (4): 87/169 kB | 7.7 kB | 18 kB | 44/103 kB
+Progress (4): 87/169 kB | 7.7 kB | 18 kB | 49/103 kB
+Progress (4): 87/169 kB | 7.7 kB | 18 kB | 58/103 kB
+Progress (4): 103/169 kB | 7.7 kB | 18 kB | 58/103 kB
+Progress (4): 120/169 kB | 7.7 kB | 18 kB | 58/103 kB
+Progress (4): 136/169 kB | 7.7 kB | 18 kB | 58/103 kB
+Progress (4): 152/169 kB | 7.7 kB | 18 kB | 58/103 kB
+Progress (4): 169/169 kB | 7.7 kB | 18 kB | 58/103 kB
+Progress (4): 169 kB | 7.7 kB | 18 kB | 58/103 kB    
+Progress (4): 169 kB | 7.7 kB | 18 kB | 66/103 kB
+Progress (4): 169 kB | 7.7 kB | 18 kB | 73/103 kB
+Progress (4): 169 kB | 7.7 kB | 18 kB | 82/103 kB
+Progress (4): 169 kB | 7.7 kB | 18 kB | 94/103 kB
+Progress (4): 169 kB | 7.7 kB | 18 kB | 98/103 kB
+Progress (4): 169 kB | 7.7 kB | 18 kB | 103 kB   
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 3.4/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 20/189 kB 
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 36/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 53/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 69/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 85/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 102/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 118/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 134/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 151/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 167/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 184/189 kB
+Progress (5): 169 kB | 7.7 kB | 18 kB | 103 kB | 189 kB    
+                                                       
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/opentest4j/opentest4j/1.2.0/opentest4j-1.2.0.jar (7.7 kB at 37 kB/s)
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-commons/1.9.3/junit-platform-commons-1.9.3.jar (103 kB at 199 kB/s)
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.jar (169 kB at 327 kB/s)
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/apache/maven/surefire/common-java5/3.2.5/common-java5-3.2.5.jar (18 kB at 34 kB/s)
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-engine/1.9.3/junit-platform-engine-1.9.3.jar (189 kB at 365 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-launcher/1.10.2/junit-platform-launcher-1.10.2.pom
+Progress (1): 3.0 kB
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-launcher/1.10.2/junit-platform-launcher-1.10.2.pom (3.0 kB at 17 kB/s)
+Downloading from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-launcher/1.10.2/junit-platform-launcher-1.10.2.jar
+Progress (1): 7.3/184 kB
+Progress (1): 16/184 kB 
+Progress (1): 32/184 kB
+Progress (1): 48/184 kB
+Progress (1): 65/184 kB
+Progress (1): 81/184 kB
+Progress (1): 96/184 kB
+Progress (1): 105/184 kB
+Progress (1): 115/184 kB
+Progress (1): 127/184 kB
+Progress (1): 138/184 kB
+Progress (1): 154/184 kB
+Progress (1): 160/184 kB
+Progress (1): 160/184 kB
+Progress (1): 169/184 kB
+Progress (1): 177/184 kB
+Progress (1): 184 kB    
+                    
+Downloaded from aliyunmaven: http://maven.aliyun.com/nexus/content/groups/public/org/junit/platform/junit-platform-launcher/1.10.2/junit-platform-launcher-1.10.2.jar (184 kB at 1.1 MB/s)
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.smartmeeting.service.MemberServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.766 s -- in com.smartmeeting.service.MemberServiceTest
+[INFO] Running com.smartmeeting.service.MinutesServiceTest
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.133 s <<< FAILURE! -- in com.smartmeeting.service.MinutesServiceTest
+[ERROR] com.smartmeeting.service.MinutesServiceTest.search_SqlWildcardCharacters_ShouldBeTreatedAsLiteral -- Time elapsed: 0.024 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: �ؼ��� % Ӧ��������ƥ�䣬��Ӧ����ȫ����Ҫ ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.smartmeeting.service.MinutesServiceTest.search_SqlWildcardCharacters_ShouldBeTreatedAsLiteral(MinutesServiceTest.java:98)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO] Running com.smartmeeting.service.WhisperServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.283 s -- in com.smartmeeting.service.WhisperServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   MinutesServiceTest.search_SqlWildcardCharacters_ShouldBeTreatedAsLiteral:98 �ؼ��� % Ӧ��������ƥ�䣬��Ӧ����ȫ����Ҫ ==> expected: <true> but was: <false>
+[INFO] 
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  22.440 s
+[INFO] Finished at: 2026-12-17T00:45:54+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project smart-meeting: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\doubaowork\�������\2026-12-11_���ܻ���ϵͳ\smart-meeting\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<log>
+<logentry
+   revision="4">
+<author>29278</author>
+<date>2026-12-16T17:03:44.860349Z</date>
+<paths>
+<path
+   action="M"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/service/WhisperService.java</path>
+</paths>
+<msg>fix: 完善静音检测与转写热词 (BUG-002 补充) - WAV解析改为按RIFF块定位data块，修复LIST/INFO元数据被误当作PCM采样导致静音检测失效；热词表补充 项标-&gt;向标；最终回归测试16/16通过</msg>
+</logentry>
+<logentry
+   revision="3">
+<author>29278</author>
+<date>2026-12-16T16:51:34.471291Z</date>
+<paths>
+<path
+   action="M"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/dao/MinutesDao.java</path>
+<path
+   action="M"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/service/WhisperService.java</path>
+</paths>
+<msg>fix: 修复系统测试发现的缺陷 (BUG-001~003)\n\n- BUG-001: MinutesDao 关键字查询未转义 LIKE 通配符，输入 % 或 _ 会返回全部纪要，现按字面量匹配\n- BUG-002: Whisper 在静音录音上产生幻觉文本(如 字幕:钥)，新增 PCM 静音/时长检测与幻觉文本过滤\n- BUG-003: whisper.cpp 在 Windows 下解析含中文的模型绝对路径崩溃(0xC0000409)，改为相对 Release 目录的模型路径\n- 同步修复会议录制 -shortest 导致视频过短的问题(回归测试 16/16 通过)
+</msg>
+</logentry>
+<logentry
+   revision="2">
+<author>29278</author>
+<date>2026-12-16T16:51:27.932989Z</date>
+<paths>
+<path
+   action="M"
+   prop-mods="true"
+   text-mods="false"
+   kind="dir">/trunk</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/README.md</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/db</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/db/schema.sql</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/pom.xml</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/scripts</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/scripts/run.ps1</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/scripts/start-mysql.ps1</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/java/com</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/java/com/smartmeeting</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/App.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/java/com/smartmeeting/config</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/config/AppConfig.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/java/com/smartmeeting/dao</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/dao/DBUtil.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/dao/MeetingDao.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/dao/MemberDao.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/dao/MinutesDao.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/dao/OrderDao.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/java/com/smartmeeting/entity</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/entity/Meeting.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/entity/MeetingMinutes.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/entity/Member.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/entity/MembershipPlan.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/entity/RechargeOrder.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/java/com/smartmeeting/service</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/service/BusinessException.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/service/FfmpegService.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/service/MeetingService.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/service/MemberService.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/service/MinutesService.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/service/WhisperService.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/java/com/smartmeeting/ui</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/ui/DemoDriver.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/ui/LoginView.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/ui/MainView.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/ui/MeetingRoomView.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/ui/MemberView.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/ui/MinutesView.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/ui/RegisterView.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/java/com/smartmeeting/ui/UiUtils.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/resources</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/resources/app.properties</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/resources/css</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/resources/css/app.css</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/main/resources/db</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/main/resources/db/schema.sql</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/test</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/test/java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/test/java/com</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/test/java/com/smartmeeting</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="false"
+   kind="dir">/trunk/src/test/java/com/smartmeeting/service</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/test/java/com/smartmeeting/service/MemberServiceTest.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/test/java/com/smartmeeting/service/MinutesServiceTest.java</path>
+<path
+   action="A"
+   prop-mods="false"
+   text-mods="true"
+   kind="file">/trunk/src/test/java/com/smartmeeting/service/WhisperServiceTest.java</path>
+</paths>
+<msg>feat: 智能会议系统初始版本 v1.0.0\n\n- 完成实体/DAO/Service/JavaFX界面分层架构\n- 注册、登录、会员充值(30/90/120天)、会议录制、屏幕共享、Whisper纪要、关键字查询\n- JUnit5 测试用例与 DemoDriver 验收脚本\n- 注: 测试前版本，尚未包含缺陷修复提交
+</msg>
+</logentry>
+<logentry
+   revision="1">
+<author>29278</author>
+<date>2026-12-16T16:28:26.036813Z</date>
+<paths>
+<path
+   text-mods="false"
+   kind="dir"
+   action="A"
+   prop-mods="false">/branches</path>
+<path
+   text-mods="false"
+   kind="dir"
+   action="A"
+   prop-mods="false">/tags</path>
+<path
+   text-mods="false"
+   kind="dir"
+   action="A"
+   prop-mods="false">/trunk</path>
+</paths>
+<msg>chore: 初始化仓库结构 trunk/branches/tags
+</msg>
+</logentry>
+</log>
