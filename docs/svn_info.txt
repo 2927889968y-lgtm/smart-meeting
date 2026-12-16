@@ -1,13 +1,13 @@
-Path: D:\doubaowork\runtime\smartmeeting_wc
+Path: .
 Working Copy Root Path: D:\doubaowork\runtime\smartmeeting_wc
 URL: file:///D:/doubaowork/runtime/smartmeeting_svnrepo/trunk
 Relative URL: ^/trunk
 Repository Root: file:///D:/doubaowork/runtime/smartmeeting_svnrepo
 Repository UUID: e07f1b79-1252-d040-b8fa-2885901f227c
-Revision: 2
+Revision: 5
 Node Kind: directory
 Schedule: normal
 Last Changed Author: 29278
-Last Changed Rev: 2
-Last Changed Date: 2026-12-17 00:51:27 +0800 (����, 17 12�� 2026)
+Last Changed Rev: 5
+Last Changed Date: 2026-12-17 01:28:34 +0800 (����, 17 12�� 2026)
 

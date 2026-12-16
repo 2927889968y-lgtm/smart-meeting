@@ -353,6 +353,7 @@ def build_report():
         first = notes.get(rev, msg.replace("\\n", "\n").split("\n")[0])
         svn_rows.append(("r" + rev, dt, author, str(nfiles), first))
     svn_rows.append(("r5", "2026-12-17", "29278", "—", "docs: 提交实训报告、周例会记录、项目管理与测试文档、6 张设计图、生成脚本、三轮测试日志与 SVN 日志"))
+    svn_rows.append(("r6", "2026-12-17", "29278", "2", "docs: 补充完整 SVN 日志（r1~r5）与工作副本信息"))
     add_table_before(doc, a_style2, ["版本", "提交时间", "提交人", "变更路径数", "提交说明（摘要）"], svn_rows,
                      widths=[1.4, 3.4, 1.5, 1.8, 6.4], font=8.2)
     add_para(a_style2, "证据文件位于 docs 目录：svn_log.xml（完整日志，含每条变更路径）、svn_info.txt（工作副本信息）、测试三轮控制台输出。提交前通过 svn:ignore 忽略 target 编译产物与运行时生成的录制文件，保证版本库只保存源码、脚本、图表与文档。最终提交后工作副本 svn status 为空，源码与文档版本一致。")
@@ -870,7 +871,8 @@ def build_mgmt_doc():
     P("采用 Subversion 进行版本管理：仓库地址 file:///D:/doubaowork/runtime/smartmeeting_svnrepo，标准目录 trunk/branches/tags；工作副本为项目下 smart-meeting 目录（联接至 ASCII 真实路径以兼容命令行工具）。r1 初始化仓库；r2 提交测试前初始版本 v1.0.0（37 个文件）；r3 修复 BUG-001~003；r4 补充修复 BUG-002（WAV RIFF 块解析）与热词；r5 提交设计图、测试日志、例会记录、项目管理与测试文档及实训报告。每次提交均填写规范说明并忽略 target 编译产物。")
     table(["版本", "提交时间", "提交人", "变更路径数", "提交说明（摘要）"],
           [(("r" + r[0]), r[2], r[1], r[3], (r[4].replace("\\n", " ").replace("\n", " ")[:150] if r[4] else "")) for r in svn_entries] +
-          [("r5", "2026-12-17", "29278", "—", "docs: 提交实训报告、周例会记录、项目管理与测试文档、图表与测试日志")],
+          [("r5", "2026-12-17", "29278", "—", "docs: 提交实训报告、周例会记录、项目管理与测试文档、图表与测试日志"),
+           ("r6", "2026-12-17", "29278", "2", "docs: 补充完整 SVN 日志（r1~r5）与工作副本信息")],
           widths=[1.3, 3.2, 1.5, 1.8, 8.0], font=8.2)
 
     H("5. 系统设计图")
