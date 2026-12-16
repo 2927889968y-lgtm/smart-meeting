@@ -1,0 +1,269 @@
+/* ===== 智能会议系统 JavaFX 主题样式 ===== */
+.root {
+    -fx-font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -fx-background-color: #F4F7FB;
+    -fx-font-size: 13px;
+}
+
+/* ---------- 登录 / 注册 ---------- */
+.brand-panel {
+    -fx-background-color: linear-gradient(to bottom right, #0B1B3A, #123C7A 55%, #1459A6);
+    -fx-padding: 56 48 48 48;
+}
+.brand-logo {
+    -fx-background-color: linear-gradient(to bottom right, #38BDF8, #2563EB);
+    -fx-background-radius: 16;
+    -fx-min-width: 56; -fx-min-height: 56; -fx-max-width: 56; -fx-max-height: 56;
+    -fx-alignment: center;
+    -fx-text-fill: white;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+.brand-title { -fx-font-size: 34px; -fx-font-weight: bold; -fx-text-fill: white; }
+.brand-en { -fx-font-size: 13px; -fx-text-fill: #93C5FD; -fx-letter-spacing: 2px; }
+.brand-sub { -fx-font-size: 15px; -fx-text-fill: #CBD5E1; -fx-line-spacing: 4; }
+.brand-feature { -fx-font-size: 14px; -fx-text-fill: #E2E8F0; }
+.brand-dot { -fx-text-fill: #38BDF8; -fx-font-size: 14px; }
+.brand-foot { -fx-text-fill: #64748B; -fx-font-size: 11px; }
+
+.form-pane { -fx-background-color: white; -fx-padding: 56 72 40 72; }
+.form-title { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0F172A; }
+.form-sub { -fx-font-size: 13px; -fx-text-fill: #64748B; }
+.caption { -fx-font-size: 12px; -fx-text-fill: #475569; -fx-font-weight: bold; }
+.input {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12 10 12;
+    -fx-prompt-text-fill: #94A3B8;
+    -fx-font-size: 13px;
+}
+.input:focused { -fx-border-color: #2563EB; -fx-background-color: white; }
+.combo-box { -fx-background-radius: 8; -fx-border-radius: 8; }
+.primary-btn {
+    -fx-background-color: linear-gradient(to right, #2563EB, #1D4ED8);
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 11 22 11 22;
+    -fx-cursor: hand;
+}
+.primary-btn:hover { -fx-background-color: linear-gradient(to right, #1D4ED8, #1E40AF); }
+.ghost-btn {
+    -fx-background-color: white;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #334155;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+}
+.ghost-btn:hover { -fx-border-color: #2563EB; -fx-text-fill: #2563EB; }
+.danger-btn {
+    -fx-background-color: #DC2626;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 12 20 12 20;
+    -fx-cursor: hand;
+}
+.danger-btn:hover { -fx-background-color: #B91C1C; }
+.link { -fx-text-fill: #2563EB; -fx-border-color: transparent; -fx-cursor: hand; }
+.msg-error { -fx-text-fill: #DC2626; -fx-font-size: 12px; }
+.msg-success { -fx-text-fill: #16A34A; -fx-font-size: 12px; }
+.tip-box { -fx-background-color: #EFF6FF; -fx-background-radius: 8; -fx-padding: 10 14 10 14; }
+.tip-text { -fx-text-fill: #1D4ED8; -fx-font-size: 12px; }
+
+/* ---------- 主界面 ---------- */
+.header {
+    -fx-background-color: white;
+    -fx-padding: 0 24 0 24;
+    -fx-min-height: 62; -fx-max-height: 62;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 12, 0, 0, 2);
+    -fx-alignment: center-left;
+}
+.header-brand { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A; }
+.header-sub { -fx-font-size: 11px; -fx-text-fill: #94A3B8; }
+.badge {
+    -fx-background-color: #DCFCE7;
+    -fx-text-fill: #15803D;
+    -fx-background-radius: 20;
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.badge-expired { -fx-background-color: #FEE2E2; -fx-text-fill: #B91C1C; }
+.sidebar {
+    -fx-background-color: linear-gradient(to bottom, #0F172A, #111C36);
+    -fx-padding: 18 12 18 12;
+    -fx-min-width: 190; -fx-max-width: 190;
+}
+.sidebar-caption { -fx-text-fill: #64748B; -fx-font-size: 11px; -fx-padding: 6 12 4 12; }
+.nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #CBD5E1;
+    -fx-alignment: center-left;
+    -fx-padding: 11 14 11 14;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+    -fx-max-width: Infinity;
+}
+.nav-btn:hover { -fx-background-color: #1E293B; -fx-text-fill: white; }
+.nav-btn-active { -fx-background-color: #2563EB; -fx-text-fill: white; -fx-font-weight: bold; }
+.content { -fx-padding: 24 28 24 28; -fx-background-color: #F4F7FB; }
+.page-title { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0F172A; }
+.page-sub { -fx-font-size: 12px; -fx-text-fill: #64748B; }
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.06), 14, 0, 0, 4);
+}
+.card-title { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0F172A; }
+.muted { -fx-text-fill: #64748B; -fx-font-size: 12px; }
+.stat-value { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0F172A; }
+.stat-label { -fx-font-size: 12px; -fx-text-fill: #64748B; }
+.hero-card {
+    -fx-background-color: linear-gradient(to right, #1D4ED8, #2563EB 50%, #0EA5E9);
+    -fx-background-radius: 16;
+    -fx-padding: 24 28 24 28;
+    -fx-effect: dropshadow(gaussian, rgba(37,99,235,0.30), 18, 0, 0, 6);
+}
+.hero-title { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white; }
+.hero-sub { -fx-font-size: 13px; -fx-text-fill: #DBEAFE; }
+.hero-btn {
+    -fx-background-color: white;
+    -fx-text-fill: #1D4ED8;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 11 22 11 22;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+.hero-btn:hover { -fx-background-color: #EFF6FF; }
+.quick-card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-padding: 20;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.06), 14, 0, 0, 4);
+    -fx-border-color: transparent;
+    -fx-border-radius: 14;
+    -fx-border-width: 1.5;
+}
+.quick-card:hover { -fx-border-color: #93C5FD; }
+
+/* ---------- 表格 ---------- */
+.table-view { -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: transparent; -fx-padding: 0; }
+.table-view .column-header-background { -fx-background-color: #F8FAFC; -fx-background-radius: 12 12 0 0; }
+.table-view .column-header { -fx-background-color: transparent; -fx-size: 38; }
+.table-view .column-header .label { -fx-text-fill: #475569; -fx-font-weight: bold; -fx-font-size: 12px; -fx-alignment: center-left; }
+.table-row-cell { -fx-cell-size: 40; -fx-background-color: white; -fx-border-color: transparent transparent #F1F5F9 transparent; }
+.table-row-cell:selected { -fx-background-color: #EFF6FF; }
+.table-row-cell:selected .table-cell { -fx-text-fill: #1E3A8A; }
+.table-cell { -fx-text-fill: #334155; -fx-alignment: center-left; -fx-padding: 0 10 0 10; -fx-font-size: 12.5px; }
+.table-view .placeholder .label { -fx-text-fill: #94A3B8; }
+
+/* ---------- 会员中心 ---------- */
+.plan-card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-padding: 22;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 14;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.05), 10, 0, 0, 3);
+}
+.plan-card-selected { -fx-border-color: #2563EB; -fx-background-color: #F8FBFF; }
+.plan-name { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0F172A; }
+.plan-days { -fx-font-size: 12px; -fx-text-fill: #64748B; }
+.plan-price { -fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #DC2626; }
+.plan-price-unit { -fx-font-size: 12px; -fx-text-fill: #94A3B8; }
+
+/* ---------- 弹层 ---------- */
+.overlay-dim { -fx-background-color: rgba(15,23,42,0.55); }
+.overlay-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 26 28 24 28;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 30, 0, 0, 10);
+}
+
+/* ---------- 会议室 ---------- */
+.meeting-root { -fx-background-color: #0B1220; }
+.meeting-top {
+    -fx-background-color: #0F172A;
+    -fx-padding: 12 22 12 22;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent transparent #1E293B transparent;
+}
+.meeting-title { -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; }
+.meeting-live { -fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold; }
+.countdown { -fx-text-fill: #38BDF8; -fx-font-size: 30px; -fx-font-weight: bold; -fx-font-family: "Consolas", "Microsoft YaHei UI"; }
+.countdown-warn { -fx-text-fill: #FBBF24; }
+.preview-pane { -fx-background-color: #060B16; -fx-background-radius: 14; }
+.preview-hint { -fx-text-fill: #94A3B8; -fx-font-size: 15px; }
+.preview-badge {
+    -fx-background-color: rgba(220,38,38,0.92);
+    -fx-text-fill: white;
+    -fx-background-radius: 16;
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+.meeting-side {
+    -fx-background-color: #0F172A;
+    -fx-padding: 18;
+    -fx-min-width: 320; -fx-max-width: 320;
+}
+.side-title { -fx-text-fill: #E2E8F0; -fx-font-size: 13px; -fx-font-weight: bold; }
+.side-key { -fx-text-fill: #64748B; -fx-font-size: 12px; }
+.side-val { -fx-text-fill: #E2E8F0; -fx-font-size: 12px; }
+.side-val-rec { -fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold; }
+.side-box { -fx-background-color: #111C33; -fx-background-radius: 10; -fx-padding: 14; }
+.share-btn {
+    -fx-background-color: #1E293B;
+    -fx-text-fill: #E2E8F0;
+    -fx-background-radius: 8;
+    -fx-padding: 11 16 11 16;
+    -fx-cursor: hand;
+    -fx-max-width: Infinity;
+}
+.share-btn:hover { -fx-background-color: #334155; }
+.share-btn-active { -fx-background-color: #0EA5E9; -fx-text-fill: white; -fx-font-weight: bold; }
+.end-btn {
+    -fx-background-color: #DC2626;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 8;
+    -fx-padding: 12 16 12 16;
+    -fx-cursor: hand;
+    -fx-max-width: Infinity;
+}
+.end-btn:hover { -fx-background-color: #B91C1C; }
+.status-bar { -fx-text-fill: #94A3B8; -fx-font-size: 12px; }
+.done-card {
+    -fx-background-color: white;
+    -fx-background-radius: 18;
+    -fx-padding: 32 36 28 36;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 30, 0, 0, 10);
+}
+.done-title { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0F172A; }
+
+/* ---------- 纪要 ---------- */
+.minutes-text {
+    -fx-control-inner-background: #F8FAFC;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #1E293B;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.minutes-text .content { -fx-background-color: #F8FAFC; -fx-background-radius: 8; }
+.search-box { -fx-min-width: 320; }
+.radio-btn { -fx-text-fill: #1E293B; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
