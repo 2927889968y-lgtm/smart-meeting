@@ -1,15 +1,17 @@
-# 启动项目专用 MySQL 实例（端口 3307，数据目录 <runtime>\mysql\data）
-# 可通过环境变量覆盖：SM_RUNTIME（runtime 目录）、SM_MYSQL_BIN（mysqld.exe 所在目录）
+# Start the project-dedicated MySQL instance on port 3307.
+# Optional environment overrides: SM_RUNTIME (runtime dir), SM_MYSQL_BIN (dir containing mysqld.exe)
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
 function Find-Runtime {
     if ($env:SM_RUNTIME -and (Test-Path (Join-Path $env:SM_RUNTIME "mysql\my.ini"))) { return $env:SM_RUNTIME }
     $parent = Split-Path -Parent $repoRoot
-    foreach ($c in @((Join-Path $repoRoot "runtime"), (Join-Path $parent "runtime"), "D:\doubaowork\面向对象\2026-12-11_智能会议系统\runtime")) {
+    foreach ($c in @((Join-Path $repoRoot "runtime"), (Join-Path $parent "runtime"))) {
         if ($c -and (Test-Path (Join-Path $c "mysql\my.ini"))) { return $c }
     }
-    throw "未找到 runtime\mysql\my.ini。请设置环境变量 SM_RUNTIME 指向 runtime 目录。"
+    $legacyIni = Get-ChildItem "D:\doubaowork\*\2026-12-11_*\runtime\mysql\my.ini" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($legacyIni) { return (Split-Path -Parent (Split-Path -Parent $legacyIni.FullName)) }
+    throw "runtime\mysql\my.ini not found. Set SM_RUNTIME to the runtime directory."
 }
 
 function Find-MySqlBin {
@@ -19,7 +21,7 @@ function Find-MySqlBin {
     foreach ($c in @("D:\MySQL\MySQL Server 8.0\bin", "C:\Program Files\MySQL\MySQL Server 8.0\bin")) {
         if (Test-Path (Join-Path $c "mysqld.exe")) { return $c }
     }
-    throw "未找到 mysqld.exe。请安装 MySQL 8.0 或设置环境变量 SM_MYSQL_BIN。"
+    throw "mysqld.exe not found. Install MySQL 8.0 or set SM_MYSQL_BIN."
 }
 
 $runtime = Find-Runtime
@@ -35,7 +37,7 @@ try {
     $ready = ($LASTEXITCODE -eq 0)
 } catch { $ready = $false }
 if ($ready) {
-    Write-Host "MySQL (port $port) 已在运行"
+    Write-Host "MySQL (port $port) is already running"
     exit 0
 }
 
@@ -44,7 +46,7 @@ for ($i = 0; $i -lt 15; $i++) {
     Start-Sleep -Seconds 1
     try {
         & $mysqladmin -h 127.0.0.1 -P $port -u root ping 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { Write-Host "MySQL (port $port) 启动完成"; exit 0 }
+        if ($LASTEXITCODE -eq 0) { Write-Host "MySQL (port $port) started"; exit 0 }
     } catch { }
 }
-throw "MySQL 在 15 秒内未就绪，请检查 $runtime\mysql\err.log"
+throw "MySQL was not ready within 15 seconds. Check $runtime\mysql\err.log"

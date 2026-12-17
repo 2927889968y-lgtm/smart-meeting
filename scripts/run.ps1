@@ -1,4 +1,4 @@
-# 一键启动智能会议系统（先确保 MySQL 3307 运行）
+# Start the Smart Meeting desktop app (starts project MySQL 3307 first).
 param([string]$Demo = "")
 $ErrorActionPreference = "Stop"
 & (Join-Path $PSScriptRoot "start-mysql.ps1")
