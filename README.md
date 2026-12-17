@@ -84,6 +84,31 @@ runtime/
 
 获取方式（网络受限时可用镜像）：
 
+- **GitHub Release 离线运行包（推荐）**：<https://github.com/2927889968y-lgtm/smart-meeting/releases/tag/v1.0.0>
+  - 直接下载：`smart-meeting-runtime-win-x64.zip`（约 369 MB）
+  - SHA-256：`A21D06DFCAE21A83215ECA6BEAA24FC1B9EE5660F78DE2A15F0E78BCABE97199`
+  - 包内包含：`runtime/ffmpeg`、`runtime/whisper`（含 `ggml-small-q5_1.bin` 模型）、`runtime/media`（含样例录音 `test/meeting_sample.wav`）、`runtime/mysql/data`（干净停库后打包的 `smart_meeting` 演示数据）以及 `runtime/mysql/my.ini.example`。
+  - 说明：Release 仅提供 runtime 离线资源，不包含 JDK、Maven、MySQL 服务端程序；目标机仍需安装 JDK 17、Maven 3.9.5、MySQL 8.0；建议把仓库放在纯英文路径（如 `D:\smart-meeting`），避免 MySQL 在中文路径下启动失败。
+  - 使用步骤：
+
+```powershell
+# 1) 将仓库克隆到纯英文路径，并把 smart-meeting-runtime-win-x64.zip 解压到仓库根目录
+#    解压后应存在：runtime\ffmpeg\ffmpeg.exe、runtime\whisper\Release\whisper-cli.exe
+cd D:\smart-meeting
+
+# 2) 按本机实际路径生成 runtime\mysql\my.ini（把 MYSQL_HOME 改为本机 MySQL 8.0 安装目录）
+$mysqlHome = "C:\Program Files\MySQL\MySQL Server 8.0"
+$rt = (Join-Path (Get-Location) "runtime").Replace('\', '/')
+$tpl = Get-Content runtime\mysql\my.ini.example -Raw
+$tpl = $tpl.Replace('<MYSQL_HOME>', $mysqlHome.Replace('\', '/')).Replace('<RUNTIME_ASCII>', $rt)
+$tpl | Set-Content runtime\mysql\my.ini -Encoding ascii
+
+# 3) 启动项目 MySQL 与系统（如 MySQL 不在默认目录，先设置 SM_MYSQL_BIN）
+$env:SM_RUNTIME = Join-Path (Get-Location) "runtime"
+powershell -ExecutionPolicy Bypass -File scripts\start-mysql.ps1
+powershell -ExecutionPolicy Bypass -File scripts\run.ps1
+```
+
 - FFmpeg Windows essentials：<https://www.gyan.dev/ffmpeg/builds/>；备选：`python -m pip download imageio-ffmpeg` 后从 wheel 中提取 `ffmpeg.exe`。
 - whisper.cpp Windows 预编译包：<https://github.com/ggml-org/whisper.cpp/releases>（v1.8.2）。
 - Whisper 模型：<https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin>（原始地址 huggingface.co 直连可能超时）。
