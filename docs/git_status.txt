@@ -1,2 +1,2 @@
 # git status 导出
-## main...origin/main [ahead 1]
+## main...origin/main
