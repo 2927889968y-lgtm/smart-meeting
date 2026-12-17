@@ -87,7 +87,32 @@ runtime/
 - FFmpeg Windows essentials：<https://www.gyan.dev/ffmpeg/builds/>；备选：`python -m pip download imageio-ffmpeg` 后从 wheel 中提取 `ffmpeg.exe`。
 - whisper.cpp Windows 预编译包：<https://github.com/ggml-org/whisper.cpp/releases>（v1.8.2）。
 - Whisper 模型：<https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin>（原始地址 huggingface.co 直连可能超时）。
-- MySQL 8.0：<https://dev.mysql.com/downloads/mysql/>。项目 MySQL 使用独立数据目录与 3307 端口，`my.ini` 中 `datadir` 建议使用 ASCII 路径（中文路径可能导致实例启动失败）；`root` 为空密码仅用于本机演示。
+- MySQL 8.0：<https://dev.mysql.com/downloads/mysql/>。项目 MySQL 使用独立数据目录与 3307 端口，`root` 为空密码仅用于本机演示。
+
+首次在新机器部署 MySQL 实例（若已有可用实例可跳过）：
+
+```powershell
+# 将 runtime 放在 ASCII 路径（示例 D:\doubaowork\runtime\sm_runtime），避免中文路径导致 mysqld 启动失败
+$env:SM_RUNTIME = "D:\doubaowork\runtime\sm_runtime"
+$mysqlHome = "C:\Program Files\MySQL\MySQL Server 8.0"   # 按实际安装位置修改
+$mysqlBin  = Join-Path $mysqlHome "bin"
+$rt = $env:SM_RUNTIME -replace '\\','/'
+New-Item -ItemType Directory -Force "$env:SM_RUNTIME\mysql\data","$env:SM_RUNTIME\mysql" | Out-Null
+@"
+[mysqld]
+basedir=$mysqlHome
+datadir=$rt/mysql/data
+port=3307
+character-set-server=utf8mb4
+authentication_policy=mysql_native_password
+[client]
+port=3307
+default-character-set=utf8mb4
+"@ | Set-Content -Encoding ascii "$env:SM_RUNTIME\mysql\my.ini"
+& "$mysqlBin\mysqld.exe" --initialize-insecure --console "--basedir=$mysqlHome" "--datadir=$env:SM_RUNTIME\mysql\data"
+```
+
+模板同时保存在仓库 `db/my.ini.example`。初始化（`--initialize-insecure`）只需执行一次；之后 `scripts\start-mysql.ps1` 会按 `my.ini` 启动 3307 实例，首次运行程序自动创建 `smart_meeting` 库与四张表。
 
 ### 4.3 配置 runtime 路径
 
