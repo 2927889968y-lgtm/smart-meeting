@@ -89,7 +89,7 @@ def fig_architecture():
             ("FFmpeg 9.0.2", "dshow 摄像头/麦克风\ngdigrab 桌面 · libx264/aac"),
             ("Whisper.cpp 1.8.2", "ggml-small-q5_1 模型\n本地离线中文语音转写"),
             ("JavaFX Robot", "屏幕共享实时预览\nTimeline 倒计时"),
-            ("Local SVN", "SlikSVN 版本管理\n源码/文档提交痕迹"),
+            ("Git / GitHub", "Git 2.56.1 版本管理\n源码/文档提交与公开托管"),
         ]),
     ]
 

@@ -1,0 +1,6 @@
+# git remote -v 导出
+origin	https://github.com/2927889968y-lgtm/smart-meeting.git (fetch)
+origin	https://github.com/2927889968y-lgtm/smart-meeting.git (push)
+
+# 默认分支
+main

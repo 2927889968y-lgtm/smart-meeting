@@ -189,7 +189,7 @@ for i, (t, d, c) in enumerate(cards):
     col, row = i % 3, i // 3
     card(s, 0.65 + col * 4.05, 2.0 + row * 2.25, 3.85, 2.05, t, d, c, num=i + 1, title_size=16, body_size=11.5)
 # 技术栈条
-tech = ["Java 17", "JavaFX 17", "MySQL 8.0", "FFmpeg 9.0.2", "whisper.cpp 1.8.2", "OpenCC4J", "JUnit 5", "SlikSVN"]
+tech = ["Java 17", "JavaFX 17", "MySQL 8.0", "FFmpeg 9.0.2", "whisper.cpp 1.8.2", "OpenCC4J", "JUnit 5", "Git / GitHub"]
 x = 0.65
 for t in tech:
     w = 0.32 + len(t) * 0.115
@@ -202,8 +202,8 @@ footer(s)
 s = add_slide()
 header(s, "02  TEAM & SCHEDULE", "团队分工：组长统筹 · 研发攻坚 · 测试闭环", 4)
 roles = [
-    ("A 组长", "姚世雄", ["需求分析与项目计划", "网络图 / 甘特图 / 架构与 UML 设计", "会员、查询模块与主界面编码", "SVN 仓库管理、周例会与报告统筹"], BLUE),
-    ("B 研发工程师", "闫泽韬", ["JDK、Maven、MySQL、FFmpeg、Whisper、SVN 环境搭建", "数据库设计与 DAO 层", "会议录制、屏幕共享、Whisper 封装", "BUG-001~004 定位与修复"], GREEN),
+    ("A 组长", "姚世雄", ["需求分析与项目计划", "网络图 / 甘特图 / 架构与 UML 设计", "会员、查询模块与主界面编码", "Git 版本管理与 GitHub 公开托管"], BLUE),
+    ("B 研发工程师", "闫泽韬", ["JDK、Maven、MySQL、FFmpeg、Whisper、Git 环境搭建", "数据库设计与 DAO 层", "会议录制、屏幕共享、Whisper 封装", "BUG-001~004 定位与修复"], GREEN),
     ("C 测试工程师", "向标", ["测试策略与 24 条用例设计", "JUnit 16 项自动化测试执行", "界面验收与缺陷登记跟踪", "两轮回归复测与测试日志汇总"], AMBER),
 ]
 for i, (r, name, items, c) in enumerate(roles):
@@ -215,7 +215,7 @@ for i, (r, name, items, c) in enumerate(roles):
     bullets(s, x + 0.15, 2.9, 3.55, 3.0, items, size=13, gap=8)
 # 底部会议节奏
 rect(s, 0.65, 6.2, 12.05, 0.72, LIGHT)
-text(s, 0.9, 6.32, 11.6, 0.5, "协作节奏：12-11 启动会（任务拆解与分工） → 每日晚会同步 → 12-15 测试评审会（缺陷分工） → SVN 以功能 / 修复为单位提交 r1~r5", size=13, color=NAVY, bold=True)
+text(s, 0.9, 6.32, 11.6, 0.5, "协作节奏：12-11 启动会（任务拆解与分工） → 每日晚会同步 → 12-15 测试评审会（缺陷分工） → Git 以功能 / 修复为单位提交并推送 GitHub", size=13, color=NAVY, bold=True)
 footer(s)
 
 # ---------------------------------------------------------------- 5 进度计划
@@ -224,7 +224,7 @@ header(s, "02  SCHEDULE", "进度管理：AON 网络图 + 甘特图（8 天关�
 text(s, 0.65, 1.16, 12, 0.35, "计划周期 2026-12-11 ~ 2026-12-18；关键路径 A→B/C→D→E→F→G→H，总工期 8 天；B 系统设计与 C 环境/数据库并行。", size=13, color=GRAY)
 pic(s, os.path.join(FIG, "05_项目管理网络图.png"), 0.55, 1.58, w=7.35)
 pic(s, os.path.join(FIG, "06_项目管理甘特图.png"), 7.95, 1.58, w=5.05)
-text(s, 0.65, 6.35, 12.1, 0.7, "SVN 里程碑：r1 初始化仓库 → r2 初始版本 v1.0.0（测试前）→ r3 修复 BUG-001~003 → r4 静音检测补充 → r5 文档与图表提交；提交说明关联缺陷编号。", size=12, color=GRAY)
+text(s, 0.65, 6.35, 12.1, 0.7, "Git 里程碑（原 SVN r1~r6 迁移）：63449f2 初始化 → 071acd8 初始版本 → 735fbb3 修复 BUG-001~003 → fe351b8 静音检测 → 7db1937 文档图表 → 0f5f8d8 Git 复现配置；GitHub 公开仓库可克隆复现。", size=12, color=GRAY)
 footer(s)
 
 # ---------------------------------------------------------------- 6 架构图
@@ -339,9 +339,9 @@ header(s, "06  AI & DIFFERENCES", "AI 辅助开发与实现差异说明", 12)
 text(s, 0.65, 1.35, 6.1, 0.4, "AI 辅助：提示词 → 结果 → 本地验证", size=17, color=NAVY, bold=True)
 bullets(s, 0.55, 1.85, 6.25, 4.9, [
     ("需求与架构：", "AI 给出分层包结构、Maven 依赖、四表 schema 与六大模块实现方案，小组按计划拆分落地"),
-    ("环境搭建：", "FFmpeg 从 imageio-ffmpeg wheel 提取；模型经 hf-mirror.com 下载；TortoiseSVN 命令行缺失改用兼容 SlikSVN"),
+    ("环境搭建：", "FFmpeg 从 imageio-ffmpeg wheel 提取；模型经 hf-mirror.com 下载；版本管理由 SlikSVN 切换 Git 并迁移历史至 GitHub 公开仓库"),
     ("排错修复：", "AI 协助定位 LIKE 通配符、静音幻觉、中文模型路径、-shortest 四个缺陷，全部在本机复现并回归验证"),
-    ("文档交付：", "AI 辅助生成 6 张设计图、报告/会议记录排版；所有截图、测试日志、数据库与 SVN 日志均为本地真实执行结果"),
+    ("文档交付：", "AI 辅助生成 6 张设计图、报告/会议记录排版；所有截图、测试日志、数据库与 Git 提交日志均为本地真实执行结果"),
 ], size=12.5, gap=9)
 text(s, 7.1, 1.35, 5.7, 0.4, "与任务书 / 示例要求的差异", size=17, color=NAVY, bold=True)
 diffs = [
@@ -366,7 +366,7 @@ rect(s, 0, 0, SW, 0.08, SKY)
 text(s, 0.9, 0.75, 11.6, 0.8, "项目总结与展望", size=36, color=WHITE, bold=True)
 rect(s, 0.93, 1.68, 1.4, 0.06, SKY)
 cols = [
-    ("项目成果", ["六大模块全部实现并通过真实验收", "16 项 JUnit 测试 + 24 条系统用例", "4 个缺陷修复并回归 16/16", "SVN r1~r5 提交 + 6 张设计图 + 完整文档"], GREEN),
+    ("项目成果", ["六大模块全部实现并通过真实验收", "16 项 JUnit 测试 + 24 条系统用例", "4 个缺陷修复并回归 16/16", "Git 提交历史 + GitHub 公开仓库 + 6 张设计图"], GREEN),
     ("亮点", ["FFmpeg 实机音视频与屏幕录制", "whisper.cpp 本地离线转写 + 热词纠错", "WAV RIFF 解析的静音检测防护", "分层架构 + 单元测试固化业务规则"], SKY),
     ("不足与展望", ["本机麦克风静音，依赖导入录音验证", "未接云支付与云端大模型", "单机屏幕共享，未支持多端实时", "后续：接口抽象、WebRTC、音量电平显示"], AMBER),
 ]
