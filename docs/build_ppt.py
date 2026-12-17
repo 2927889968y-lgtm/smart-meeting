@@ -180,7 +180,7 @@ text(s, 0.65, 1.35, 12, 0.5, "面向中小企业与高校例会场景，把“�
 cards = [
     ("会议注册", "会员名称 / 联系方式 / 用户类型 / 开始与结束时间 / 创建时间入库；新用户 7 天体验期", BLUE),
     ("登录", "支持会员名称或手机号登录；SHA-256 密码摘要；成功后进入主工作台", BLUE),
-    ("会议模块", "FFmpeg DirectShow 采集摄像头与麦克风；gdigrab 屏幕共享 + JavaFX Robot 预览；Timeline 倒计时；结束后自动保存 MP4", GREEN),
+    ("会议模块", "FFmpeg DirectShow 采集摄像头与麦克风；支持“开启/关闭摄像头”、实时预览与分段拼接；gdigrab 屏幕共享；结束后自动保存 MP4", GREEN),
     ("会议会员", "月会员 30 天 ¥30 / 季度会员 90 天 ¥88 / 年会员 120 天 ¥128；模拟在线支付；有效期内到期时间顺延", AMBER),
     ("会议纪要", "会议视频 → FFmpeg 提取 16kHz WAV → whisper.cpp 本地转写 → 繁转简 + 热词纠错 → 入库 MySQL + TXT 落盘", GREEN),
     ("纪要查询", "按关键字对纪要标题与正文 LIKE 模糊检索；通配符转义按字面量匹配；空结果友好提示", BLUE),
@@ -203,7 +203,7 @@ s = add_slide()
 header(s, "02  TEAM & SCHEDULE", "团队分工：组长统筹 · 研发攻坚 · 测试闭环", 4)
 roles = [
     ("A 组长", "姚世雄", ["需求分析与项目计划", "网络图 / 甘特图 / 架构与 UML 设计", "会员、查询模块与主界面编码", "Git 版本管理与 GitHub 公开托管"], BLUE),
-    ("B 研发工程师", "闫泽韬", ["JDK、Maven、MySQL、FFmpeg、Whisper、Git 环境搭建", "数据库设计与 DAO 层", "会议录制、屏幕共享、Whisper 封装", "BUG-001~004 定位与修复"], GREEN),
+    ("B 研发工程师", "闫泽韬", ["JDK、Maven、MySQL、FFmpeg、Whisper、Git 环境搭建", "数据库设计与 DAO 层", "会议录制、摄像头开关/实时预览、屏幕共享、Whisper 封装", "BUG-001~004 定位与修复"], GREEN),
     ("C 测试工程师", "向标", ["测试策略与 25 条用例设计", "JUnit 16 项自动化测试执行", "界面验收与缺陷登记跟踪", "两轮回归复测与测试日志汇总"], AMBER),
 ]
 for i, (r, name, items, c) in enumerate(roles):
@@ -215,7 +215,7 @@ for i, (r, name, items, c) in enumerate(roles):
     bullets(s, x + 0.15, 2.9, 3.55, 3.0, items, size=13, gap=8)
 # 底部会议节奏
 rect(s, 0.65, 6.2, 12.05, 0.72, LIGHT)
-text(s, 0.9, 6.32, 11.6, 0.5, "协作节奏：12-11 启动会（任务拆解与分工） → 每日晚会同步 → 12-15 测试评审会（缺陷分工） → Git 以功能 / 修复为单位提交并推送 GitHub", size=13, color=NAVY, bold=True)
+text(s, 0.9, 6.32, 11.6, 0.5, "协作节奏：12-11 启动会 → 每日晚会 → 12-15 测试评审 → Git 提交推送 GitHub（账号：2927889968y-lgtm / sensei11451 / arisa41）", size=13, color=NAVY, bold=True)
 footer(s)
 
 # ---------------------------------------------------------------- 5 进度计划
@@ -224,7 +224,7 @@ header(s, "02  SCHEDULE", "进度管理：AON 网络图 + 甘特图（8 天关�
 text(s, 0.65, 1.16, 12, 0.35, "计划周期 2026-12-11 ~ 2026-12-18；关键路径 A→B/C→D→E→F→G→H，总工期 8 天；B 系统设计与 C 环境/数据库并行。", size=13, color=GRAY)
 pic(s, os.path.join(FIG, "05_项目管理网络图.png"), 0.55, 1.58, w=7.35)
 pic(s, os.path.join(FIG, "06_项目管理甘特图.png"), 7.95, 1.58, w=5.05)
-text(s, 0.65, 6.35, 12.1, 0.7, "Git 里程碑（原 SVN r1~r6 迁移）：63449f2 初始化 → 071acd8 初始版本 → 735fbb3 修复 → fe351b8 静音检测 → 7db1937 文档图表 → 0f5f8d8 Git 复现配置 → d9b3f76 MySQL 初始化说明；GitHub：github.com/2927889968y-lgtm/smart-meeting", size=11.5, color=GRAY)
+text(s, 0.65, 6.35, 12.1, 0.7, "Git 里程碑：63449f2 初始化 → 071acd8 初始版本 → 735fbb3 修复 → fe351b8 静音检测 → 7db1937 文档图表 → 0f5f8d8 Git 配置 → d9b3f76 MySQL 说明 → 4801c2c 摄像头开关 → bb5f9ab README 分工；GitHub：github.com/2927889968y-lgtm/smart-meeting", size=11.5, color=GRAY)
 footer(s)
 
 # ---------------------------------------------------------------- 6 架构图
@@ -246,7 +246,7 @@ header(s, "03  SYSTEM DESIGN", "静态模型与动态模型：类图 & 时序图
 pic(s, os.path.join(FIG, "02_系统类图.png"), 0.45, 1.35, w=6.4)
 pic(s, os.path.join(FIG, "04_会议录制与纪要生成时序图.png"), 7.05, 1.55, w=5.9)
 text(s, 0.6, 6.45, 6.2, 0.6, "类图：UI → Service → DAO → Entity 依赖方向清晰，实体关系为 Member 1:* Meeting / RechargeOrder，Meeting 1:0..1 Minutes。", size=11, color=GRAY)
-text(s, 7.05, 6.15, 5.9, 0.8, "时序图：创建“进行中”会议 → FFmpeg 录制/屏幕共享 → q 收尾保存 → 提取 WAV → Whisper 转写 → 入库并落盘 TXT。", size=11, color=GRAY)
+text(s, 7.05, 6.15, 5.9, 0.8, "时序图：创建“进行中”会议 → 摄像头/桌面分段录制 + 屏幕共享 → q 收尾并拼接 MP4 → 提取 WAV → Whisper 转写 → 入库并落盘 TXT。", size=11, color=GRAY)
 footer(s)
 
 # ---------------------------------------------------------------- 8 注册登录+会员
@@ -267,15 +267,15 @@ footer(s)
 
 # ---------------------------------------------------------------- 9 会议演示
 s = add_slide()
-header(s, "04  DEMO", "功能演示（二）：会议录制、屏幕共享与自动保存", 9)
+header(s, "04  DEMO", "功能演示（二）：会议录制、摄像头控制与屏幕共享", 9)
 pic(s, os.path.join(SHOT, "06_meeting_room.png"), 0.45, 1.3, w=6.0)
 pic(s, os.path.join(SHOT, "07_meeting_done.png"), 6.65, 1.3, w=6.0)
-text(s, 0.55, 5.12, 6.0, 0.4, "会议室：真实设备 XiaoMi WebCam / MCHOSE V9 PRO；屏幕共享递归预览；04:55 倒计时", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
-text(s, 6.75, 5.12, 5.9, 0.4, "结束会议：MP4 自动保存（1.72MB）；静音录音被识别并提示，不产生幻觉纪要", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
+text(s, 0.55, 5.12, 6.0, 0.4, "真实设备 XiaoMi WebCam / MCHOSE V9 PRO；摄像头可开关并实时预览", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
+text(s, 6.75, 5.12, 5.9, 0.4, "结束会议：MP4 自动保存（1.38MB）；静音录音被识别并提示，不产生幻觉纪要", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
 rect(s, 0.65, 5.75, 12.05, 0.95, LIGHT)
 text(s, 0.9, 5.87, 11.6, 0.75, [
-    [("技术链路：", {"bold": True, "color": NAVY, "size": 13}), ("FFmpeg dshow 采集摄像头+麦克风（libx264 + AAC） → gdigrab 桌面录制 → 发送 q 优雅收尾 → 会议状态 / 视频路径 / 屏幕路径 / 时长入库", {"size": 12.5})],
-    [("修复记录：", {"bold": True, "color": RED, "size": 13}), ("移除 -shortest 解决视频仅 0.5 秒问题（BUG-004）；6 秒会议生成 1.72MB 视频 + 2.91MB 屏幕录制", {"size": 12.5})],
+    [("技术链路：", {"bold": True, "color": NAVY, "size": 13}), ("FFmpeg dshow 摄像头+麦克风（libx264 + AAC） → MJPEG 实时预览与开关切换 → 关闭时 gdigrab 桌面采集 → 分段 concat 拼接 → q 收尾 → 路径/时长入库", {"size": 12.5})],
+    [("修复记录：", {"bold": True, "color": RED, "size": 13}), ("移除 -shortest 解决视频仅 0.5 秒问题（BUG-004）；6 秒会议生成 1.38MB 视频 + 0.80MB 屏幕录制", {"size": 12.5})],
 ], spacing=1.25)
 footer(s)
 
@@ -348,9 +348,9 @@ bullets(s, 0.55, 1.85, 6.25, 4.9, [
 ], size=12.5, gap=9)
 text(s, 7.1, 1.35, 5.7, 0.4, "与任务书 / 示例要求的差异", size=17, color=NAVY, bold=True)
 diffs = [
-    ("AI 接口", "WhisperOpenAI API → 本地 whisper.cpp + OpenAI Whisper 模型（离线、无 Key）"),
+    ("AI 接口", "在线 Whisper OpenAI API → 本地 whisper.cpp + OpenAI Whisper 模型（离线、无 Key）"),
     ("麦克风实录", "本机麦克风采为数字静音 → 增加检测提示，提供“导入录音生成纪要”通道验证真实链路"),
-    ("屏幕共享", "单机演示级：gdigrab 录制 + JavaFX Robot 预览（未实现 WebRTC 多端）"),
+    ("屏幕共享", "单机演示级：摄像头开关/实时预览 + gdigrab 录制 + Robot 预览（未实现 WebRTC 多端）"),
     ("在线支付", "按任务书允许采用模拟支付弹层，未接支付宝 / 微信真实 API"),
     ("进度计划", "未装 Project → Python Matplotlib 按 CPM 绘制 AON 网络图与甘特图（8 天）"),
 ]
@@ -369,9 +369,9 @@ rect(s, 0, 0, SW, 0.08, SKY)
 text(s, 0.9, 0.75, 11.6, 0.8, "项目总结与展望", size=36, color=WHITE, bold=True)
 rect(s, 0.93, 1.68, 1.4, 0.06, SKY)
 cols = [
-    ("项目成果", ["六大模块全部实现并通过真实验收", "16 项 JUnit 测试 + 25 条系统用例", "4 个缺陷修复并回归 16/16", "Git 提交历史 + GitHub 公开仓库 + 6 张设计图"], GREEN),
-    ("亮点", ["FFmpeg 实机音视频与屏幕录制", "whisper.cpp 本地离线转写 + 热词纠错", "WAV RIFF 解析的静音检测防护", "分层架构 + 单元测试固化业务规则"], SKY),
-    ("不足与展望", ["本机麦克风静音，依赖导入录音验证", "未接云支付与云端大模型", "单机屏幕共享，未支持多端实时", "后续：接口抽象、WebRTC、音量电平显示"], AMBER),
+    ("项目成果", ["六大模块全部实现并通过真实验收", "16 项 JUnit 测试 + 25 条系统用例", "4 个缺陷修复并回归 16/16", "Git 提交历史 + GitHub 三人协作 + 6 张设计图"], GREEN),
+    ("亮点", ["FFmpeg 摄像头开关 + 实时预览 + 分段拼接", "FFmpeg 实机音视频与屏幕共享录制", "whisper.cpp 本地离线转写 + 热词纠错", "WAV 静音检测 + 分层架构与单元测试"], SKY),
+    ("不足与展望", ["本机麦克风静音，依赖导入录音验证", "未接云支付与云端大模型", "单机屏幕共享，未支持多端实时", "后续：接口抽象、WebRTC、音量显示"], AMBER),
 ]
 for i, (t, items, c) in enumerate(cols):
     x = 0.9 + i * 4.05

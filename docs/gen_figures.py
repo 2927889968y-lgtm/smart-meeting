@@ -313,7 +313,7 @@ def fig_usecase():
 # ============================================================
 def fig_sequence():
     fig, ax = canvas(15.5, 10.6, (0, 100), (0, 100))
-    title(ax, "会议录制与会议纪要生成时序图", "会议开始 → FFmpeg 音视频/屏幕录制 → 倒计时结束 → Whisper 转写 → 纪要持久化", y=98)
+    title(ax, "会议录制与会议纪要生成时序图", "会议开始 → FFmpeg 摄像头/桌面分段录制与屏幕共享 → 拼接 MP4 → Whisper 转写 → 纪要持久化", y=98)
     parts = ["会员", "MeetingRoomView\n（会议室界面）", "MeetingService", "FfmpegService", "MinutesService", "WhisperService", "MySQL\n(smart_meeting)"]
     xs = [7.5, 23, 39, 54.5, 70.5, 85.5, 96]
     top = 86
@@ -327,14 +327,14 @@ def fig_sequence():
         (1, 0, 1, 81.5, "输入会议主题/时长，点击“发起会议”", "-"),
         (2, 1, 2, 77.3, "startMeeting(title, host) : Meeting", "-"),
         (3, 2, 6, 73.6, "INSERT meeting(status=进行中)", "-"),
-        (4, 1, 3, 69.9, "startRecording(mp4, 摄像头, 麦克风)", "-"),
+        (4, 1, 3, 69.9, "startRecording(mp4, 摄像头, 麦克风) / toggleCamera() 开关与实时预览", "-"),
         (5, 3, 1, 66.2, "FFmpeg 启动 DirectShow 采集进程", "--"),
         (6, 1, 1, 62.5, "self: Timeline 倒计时 05:00 → 00:00", "-"),
         (7, 0, 1, 58.8, "点击“开始屏幕共享”", "-"),
         (8, 1, 3, 55.1, "startScreenRecording(screen.mp4)", "-"),
         (9, 3, 1, 51.4, "gdigrab 桌面录制 + JavaFX Robot 预览", "--"),
         (10, 0, 1, 47.7, "点击“结束会议并生成纪要”", "-"),
-        (11, 1, 3, 44.0, "stopRecording() / stopScreenRecording()  q 收尾", "-"),
+        (11, 1, 3, 44.0, "stopRecording() / stopScreenRecording()  q 收尾 + concat 分段拼接", "-"),
         (12, 1, 2, 40.3, "endMeeting(duration, video, screen)", "-"),
         (13, 2, 6, 36.6, "UPDATE meeting SET status=已结束, video_path…", "-"),
         (14, 1, 4, 32.9, "generateFromMeeting(meeting, mp4)", "-"),
