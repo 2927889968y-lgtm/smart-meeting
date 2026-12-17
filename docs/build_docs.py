@@ -198,6 +198,22 @@ def strip_trailing_empty(doc):
         break
 
 
+def strip_paragraph_prefix(p, prefix):
+    """按字符删除段落开头的残留占位符，保留原有 run 格式。"""
+    if not p.text.startswith(prefix):
+        return
+    remain = len(prefix)
+    for r in p.runs:
+        if remain <= 0:
+            break
+        txt = r.text or ""
+        if not txt:
+            continue
+        cut = min(len(txt), remain)
+        r.text = txt[cut:]
+        remain -= cut
+
+
 def read_lines(rel, a, b):
     with open(os.path.join(SRC, rel), encoding="utf-8") as f:
         lines = f.read().split("\n")
@@ -255,6 +271,7 @@ CASE_ROWS = [
     ("22", "中文路径下的模型加载", "在项目中文目录下调用 whisper-cli 加载模型转写", "正常加载模型并输出文本，进程不崩溃", "首轮崩溃 0xC0000409；改为相对路径后一切正常", "首轮未通过；修复后通过", "是", "BUG-003；JUnit + 导入录音实测"),
     ("23", "录制时长一致性", "录制 6 秒并结束会议，用 ffprobe 查看视频时长", "视频时长约等于实际录制时长（6 秒）", "首轮因 -shortest 仅 0.5 秒；修复后约 6 秒，文件 1.72MB", "首轮未通过；修复后通过", "是", "BUG-004；数据库 meeting.id=2 duration_sec=6"),
     ("24", "数据库自动建库建表", "首次启动执行 DBUtil.initSchema() 读取 schema.sql", "自动创建 smart_meeting 库与 member/meeting/minutes/recharge_order 四表（utf8mb4）", "四表结构与预期一致，中文数据读写正常", "通过", "—", "MySQL 8.0.46 端口 3307"),
+    ("25", "退出登录", "在主工作台右上角点击“退出登录”", "清空当前登录会员并返回登录界面，需重新校验账号密码后才能进入主工作台", "返回登录页，currentMember 已清空，再次进入需重新登录", "通过", "—", "MainView.logoutBtn；UI 04；人工验收"),
 ]
 
 
@@ -285,6 +302,7 @@ def build_report():
     a_test = find_para("5.系统测试模块")
     a_fix = find_para("6.系统问题修复")
     a_ai = find_para("如果使用AI辅助工具进行实践")
+    strip_paragraph_prefix(a_ai, "**：")
     a_summary = find_para("实训任务总结")
     a_sched = find_para("1.项目总体实施进度设计")
     a_svn = find_para("2.源码和文档等部分的提交痕迹")  # 模板原文锚点，勿改
@@ -319,6 +337,27 @@ def build_report():
     for i, row in enumerate(tool_rows, start=1):
         for j, val in enumerate(row):
             fill_cell(t_tool.rows[i].cells[j], val, size=8.5)
+    extra_tool_rows = [
+        ("音视频采集与处理工具",
+         "拟用/对比：FFmpeg 9.0.2（本系统采用）\n对比：OpenCV + sounddevice、OBS Studio / Media Foundation",
+         "DirectShow 采集摄像头与麦克风、gdigrab 录制桌面、封装 MP4（libx264 + AAC）并提取 16kHz 单声道 WAV 供 Whisper 转写",
+         "需要命令行一键录制与转码，支持 dshow、gdigrab、libx264、AAC，且能与 Whisper 的 16kHz WAV 输入直接衔接；无 GUI 依赖，便于 DemoDriver 自动验收",
+         "功能完整、参数灵活、可脚本化；但命令参数多，设备名、中文路径与进程退出容易出错，需以 q 信号优雅收尾，并增加设备缺失、静音与录制时长检测"),
+        ("关系型数据库",
+         "拟用/对比：MySQL 8.0.46 独立实例（端口 3307，本系统采用）\n对比：PostgreSQL 16、SQLite 3、H2 嵌入式数据库",
+         "持久化 member、meeting、minutes、recharge_order 四张业务表，支撑会员到期顺延、会议状态更新、纪要持久化与 LIKE 关键字查询",
+         "课程已学习 MySQL，需要多表关系、utf8mb4 中文存储、独立实例便于验收与从零复现；同时要求自动建库建表、支持 PreparedStatement",
+         "生态成熟、可自动建库建表；需单独启动服务并配置端口与数据目录，数据目录不支持中文路径，因此使用 ASCII 真实路径与目录联接，并提供 my.ini 模板"),
+        ("桌面 GUI 与多媒体交互",
+         "拟用/对比：JavaFX 17.0.13（本系统采用）\n对比：Swing、Python PyQt/PySide、C# WPF",
+         "实现登录/注册、主工作台、会议室倒计时、屏幕共享预览、会员充值弹层与纪要检索界面，并支持 Scene.snapshot 自动截图",
+         "与 Java 对象模型、Service 分层与 JUnit 测试保持一致；需要 Timeline 倒计时、图像预览、CSS 样式与自动化验收截图能力",
+         "控件丰富、样式可定制、与 Maven 集成；但需额外引入 JavaFX SDK 与模块路径配置，启动和打包比 Swing 稍重，媒体采集仍需调用 FFmpeg"),
+    ]
+    for row in extra_tool_rows:
+        cells = t_tool.add_row().cells
+        for j, val in enumerate(row):
+            fill_cell(cells[j], val, size=8.5)
     set_widths(t_tool, [2.0, 3.9, 2.8, 2.9, 2.9])
 
     # ---- 1. 进度设计（插入到“2.源码和文档…”之前）
@@ -343,7 +382,7 @@ def build_report():
     # ---- 2. Git 提交痕迹
     add_heading(a_style2, "2.1 源码与文档提交痕迹（Git 版本管理）", 2)
     add_para(a_style2, "本小组使用 Git 2.56.1 管理源码与文档，远程仓库托管在 GitHub 个人账号（公开仓库 https://github.com/2927889968y-lgtm/smart-meeting，默认分支 main）。项目最初按任务书要求使用 SlikSVN 1.14 / TortoiseSVN 建立了 r1~r6 提交历史；为实现公开托管与稳定复现，改用 Git 重做，并通过迁移脚本将 r1~r6 按原提交时间、作者标识与说明转换为 Git 提交，随后以 chore 提交补充可复现配置（app.properties 使用 ${runtime} 占位符、AppConfig 支持 SM_RUNTIME 解析 runtime 目录、.gitignore 忽略 target 与 runtime 大文件、README 重写克隆与运行步骤）。每次提交均使用规范化说明（feat/fix/docs/chore），并在缺陷修复提交中关联 BUG-001~004，便于回溯。")
-    add_para(a_style2, "仓库地址：https://github.com/2927889968y-lgtm/smart-meeting.git；本地工作副本：D:\\doubaowork\\runtime\\smartmeeting_git_wc（运行环境 runtime 不入库，通过环境变量 SM_RUNTIME 指向本机 runtime，避免把 181MB 模型提交进 Git）。通过 git log 导出的提交记录如下（时间为北京时间 UTC+8）：")
+    add_para(a_style2, "仓库地址：https://github.com/2927889968y-lgtm/smart-meeting.git；本地工作副本：D:\\doubaowork\\runtime\\smartmeeting_git_wc（运行环境 runtime 不入库，通过环境变量 SM_RUNTIME 指向本机 runtime，避免把 181MB 模型提交进 Git）。截至 2026-12-17 本轮文档核查，GitHub 仓库共有 11 次提交，最新提交为 d9b3f76（补充 MySQL 独立实例初始化步骤与 my.ini 模板）；通过 git log 导出的提交记录如下（时间为北京时间 UTC+8）：")
     gnotes = {
         "63449f2": "初始化仓库结构（原 SVN r1 迁移）",
         "071acd8": "初始版本 v1.0.0：实体/DAO/Service/JavaFX/测试用例与 DemoDriver，37 个文件（原 SVN r2）",
@@ -352,12 +391,16 @@ def build_report():
         "7db1937": "提交实训报告、周例会记录、管理文档、答辩 PPT、6 张设计图、脚本、测试日志（原 SVN r5）",
         "f3956d1": "补充原 SVN 日志与工作副本信息（原 SVN r6）",
         "0f5f8d8": "Git 复现配置：${runtime} 占位符 + SM_RUNTIME 解析、.gitignore、README 与启动脚本",
+        "f25bd86": "文档、图表与 PPT 由 SVN 改写为 Git/GitHub 版本，补充可复现说明与 Git 证据",
+        "10a3597": "启动脚本改为纯 ASCII 并用通配符定位原 runtime，兼容 Windows PowerShell 5.1",
+        "c6fc136": "更新 Git 提交日志、远程地址与工作区状态证据至最终可复现版本",
+        "d9b3f76": "补充 MySQL 独立实例初始化步骤与 my.ini 模板，完善从零复现说明",
     }
     git_rows = []
     for h, dt, author, nfiles, msg in git_entries:
         first = gnotes.get(h, msg[:150])
         git_rows.append((h, dt, author, str(nfiles), first))
-    git_rows.append(("本次提交", "2026-12-17", "姚世雄", "—", "docs: 文档、图表与 PPT 改写为 Git/GitHub 版本，提交 git 日志、远程与状态证据"))
+    git_rows.append(("本次提交", "2026-12-17", "姚世雄", "—", "docs: 补齐退出登录说明与测试用例、主工作台截图、工具对比并同步 Git 日志与答辩 PPT"))
     add_table_before(doc, a_style2, ["提交（短哈希）", "提交时间（北京时间）", "提交人", "变更文件数", "提交说明（摘要）"], git_rows,
                      widths=[2.1, 3.4, 1.5, 1.6, 5.9], font=8.0)
     add_para(a_style2, "证据文件位于 docs 目录：git_log.txt（完整提交记录，含短哈希、时间、提交人、文件数与说明）、git_remote.txt（远程仓库地址与默认分支）、git_status.txt（工作区状态）、测试三轮控制台输出。仓库根目录 .gitignore 忽略 target 编译产物、runtime 运行目录、媒体文件与模型文件，保证 Git 仓库只保存源码、脚本、图表与文档；全新克隆后工作区干净，配置 SM_RUNTIME 后 mvn test 可稳定复现 16/16 通过。")
@@ -368,7 +411,11 @@ def build_report():
              "$ git remote -v\n"
              "origin  https://github.com/2927889968y-lgtm/smart-meeting.git (fetch)\n"
              "origin  https://github.com/2927889968y-lgtm/smart-meeting.git (push)\n"
-             "$ git log --oneline --no-decorate 0f5f8d8\n"
+             "$ git log --oneline --no-decorate d9b3f76\n"
+             "d9b3f76 docs: 补充 MySQL 独立实例初始化步骤与 my.ini 模板，完善从零复现说明\n"
+             "c6fc136 docs: 更新 Git 提交日志、远程与状态证据至最终可复现版本\n"
+             "10a3597 fix: 启动脚本改为纯 ASCII 并用通配符定位原 runtime，兼容 Windows PowerShell 5.1 解析\n"
+             "f25bd86 docs: 文档、图表与PPT由SVN改写为Git/GitHub版本，补充可复现说明与Git证据\n"
              "0f5f8d8 chore: 切换 Git 复现配置，支持 SM_RUNTIME 定位运行环境并补充 .gitignore 与 README\n"
              "f3956d1 docs: 补充完整 SVN 日志（r1~r5）与工作副本信息，同步 r6 提交记录\n"
              "7db1937 docs: 提交实训报告、周例会记录、项目管理与测试文档、答辩PPT、6张设计图、生成脚本、测试日志与SVN日志\n"
@@ -403,6 +450,7 @@ def build_report():
     add_para(a_test, "注册界面收集会员名称、联系方式（11 位手机号）、用户类型（个人用户/企业用户）、密码与确认密码。业务层对名称格式、手机号格式、用户类型、密码长度与一致性逐项校验，并检查名称与手机号唯一性；通过后以 SHA-256 对密码摘要，将会员名称、联系方式、用户类型、会员开始时间（注册时刻）、会员结束时间（注册时刻+7 天体验期）、创建时间一并写入 member 表。")
     add_heading(a_test, "4.2 登录模块", 3)
     add_para(a_test, "登录界面支持使用会员名称或手机号作为账号。MemberService 按账号查询 Member，使用 SHA-256 重新计算输入密码摘要并与库中密文比对，成功后设置 currentMember 并切换到主工作台；失败时在界面给出“账号或密码错误”提示且不进入系统。主工作台展示当前登录会员、剩余有效期、会议/纪要统计与最近会议记录。")
+    add_para(a_test, "主工作台右上角提供“退出登录”按钮（MainView.logoutBtn）。点击后调用 App.setCurrentMember(null) 清空当前会员登录态，并由 App.showLogin(null) 切回登录界面；未重新校验账号与密码前不能再次进入主工作台，对应系统测试用例 25。")
     add_heading(a_test, "4.3 会议模块（音视频录制、屏幕共享、倒计时）", 3)
     add_para(a_test, "发起会议时填写会议主题与时长，meeting 表写入“进行中”记录。会议室界面通过 ffmpeg -list_devices 探测本机 DirectShow 摄像头与麦克风并展示；点击开始后，FFmpeg 同时采集摄像头视频与麦克风音频，使用 libx264 视频编码与 AAC 音频编码写入 MP4；点击“开始屏幕共享”后 FFmpeg gdigrab 录制整个桌面，同时 JavaFX Robot 每 350ms 抓取屏幕帧用于实时预览；倒计时由 JavaFX Timeline 每秒递减，倒计时结束自动结束会议。结束会议时先向 FFmpeg 发送 q 字符完成文件收尾，视频、屏幕录制文件自动保存，会议状态、录制路径与时长写回数据库。")
     add_heading(a_test, "4.4 会议用户会员功能", 3)
@@ -430,6 +478,7 @@ def build_report():
              "【源码 4】MemberService.login —— 支持会员名称或手机号登录，SHA-256 密码比对")
     add_image(A, os.path.join(SHOT, "01_login.png"), 14.2, "图 8  登录界面")
     add_image(A, os.path.join(SHOT, "02_login_error.png"), 14.2, "图 9  错误密码登录失败提示")
+    add_image(A, os.path.join(SHOT, "04_main_dashboard.png"), 14.2, "图 10  登录成功后的主工作台（显示会员信息、剩余有效期、快捷入口与右上角“退出登录”按钮）")
 
     add_heading(A, "（3）会议模块", 3)
     add_code(A, read_lines(r"src\main\java\com\smartmeeting\service\FfmpegService.java", 89, 115),
@@ -442,9 +491,9 @@ def build_report():
              "【源码 8】MeetingRoomView.toggleScreenShare —— 屏幕共享与实时预览")
     add_code(A, read_lines(r"src\main\java\com\smartmeeting\ui\MeetingRoomView.java", 338, 358),
              "【源码 9】MeetingRoomView.endMeeting（后台任务）—— 收尾保存录制、更新会议、生成纪要")
-    add_image(A, os.path.join(SHOT, "05_start_meeting_dialog.png"), 14.2, "图 10  “发起会议”设置主题与时长")
-    add_image(A, os.path.join(SHOT, "06_meeting_room.png"), 14.2, "图 11  会议室界面：真实摄像头/麦克风设备、屏幕共享递归预览与倒计时")
-    add_image(A, os.path.join(SHOT, "07_meeting_done.png"), 14.2, "图 12  会议结束：录制文件已自动保存；因实机麦克风静音，纪要生成被安全拦截并提示")
+    add_image(A, os.path.join(SHOT, "05_start_meeting_dialog.png"), 14.2, "图 11  “发起会议”设置主题与时长")
+    add_image(A, os.path.join(SHOT, "06_meeting_room.png"), 14.2, "图 12  会议室界面：真实摄像头/麦克风设备、屏幕共享递归预览与倒计时")
+    add_image(A, os.path.join(SHOT, "07_meeting_done.png"), 14.2, "图 13  会议结束：录制文件已自动保存；因实机麦克风静音，纪要生成被安全拦截并提示")
 
     add_heading(A, "（4）会议用户会员功能", 3)
     add_code(A, read_lines(r"src\main\java\com\smartmeeting\entity\MembershipPlan.java", 7, 10),
@@ -453,8 +502,8 @@ def build_report():
              "【源码 11】MemberService.recharge —— 有效期内顺延、过期重新起算、生成订单并更新会员")
     add_code(A, read_lines(r"src\main\java\com\smartmeeting\ui\MemberView.java", 193, 215),
              "【源码 12】MemberView.doPay —— 模拟支付并刷新会员卡与订单")
-    add_image(A, os.path.join(SHOT, "10_recharge_payment.png"), 14.2, "图 13  会员支付弹层（模拟微信/支付宝支付）")
-    add_image(A, os.path.join(SHOT, "11_recharge_success.png"), 14.2, "图 14  季度会员充值成功：到期时间由年会员到期日顺延 90 天至 2027-07-22")
+    add_image(A, os.path.join(SHOT, "10_recharge_payment.png"), 14.2, "图 14  会员支付弹层（模拟微信/支付宝支付）")
+    add_image(A, os.path.join(SHOT, "11_recharge_success.png"), 14.2, "图 15  季度会员充值成功：到期时间由年会员到期日顺延 90 天至 2027-07-22")
 
     add_heading(A, "（5）会议纪要模块", 3)
     add_code(A, read_lines(r"src\main\java\com\smartmeeting\service\MinutesService.java", 35, 50),
@@ -463,15 +512,15 @@ def build_report():
              "【源码 14】MinutesService.saveMinutes —— 纪要入库并同步落盘 TXT")
     add_code(A, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 138, 173),
              "【源码 15】WhisperService.formatTranscript —— OpenCC 繁转简、领域热词纠错与标点整理")
-    add_image(A, os.path.join(SHOT, "08_minutes_imported.png"), 14.2, "图 15  导入样例录音生成会议纪要成功（纪要正文正确显示）")
+    add_image(A, os.path.join(SHOT, "08_minutes_imported.png"), 14.2, "图 16  导入样例录音生成会议纪要成功（纪要正文正确显示）")
 
     add_heading(A, "（6）会议纪要查询模块", 3)
     add_code(A, read_lines(r"src\main\java\com\smartmeeting\dao\MinutesDao.java", 37, 54),
              "【源码 16】MinutesDao.searchByKeyword —— 关键字转义与 LIKE 模糊查询")
     add_code(A, read_lines(r"src\main\java\com\smartmeeting\ui\MinutesView.java", 182, 196),
              "【源码 17】MinutesView.doSearch —— 查询结果展示与空结果提示")
-    add_image(A, os.path.join(SHOT, "09_minutes_search.png"), 14.2, "图 16  按关键字“会员”查询会议纪要（命中 2 条）")
-    add_image(A, os.path.join(SHOT, "09b_minutes_search_empty.png"), 14.2, "图 17  按关键字“区块链”查询无结果提示")
+    add_image(A, os.path.join(SHOT, "09_minutes_search.png"), 14.2, "图 17  按关键字“会员”查询会议纪要（命中 2 条）")
+    add_image(A, os.path.join(SHOT, "09b_minutes_search_empty.png"), 14.2, "图 18  按关键字“区块链”查询无结果提示")
 
     # ---- 5. 测试模块说明（插入到表5之前）
     t_case = T[4]
@@ -530,9 +579,9 @@ def build_report():
     add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 78, 96), "【修复后】WhisperService —— WAV RIFF 块解析定位 data 块")
     add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 99, 116), "【修复后】WhisperService —— 时长与静音峰值检测")
     add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 124, 130), "【修复后】WhisperService —— 幻觉文本过滤")
-    add_para(a_fix_body, "复测：①实机录制会议结束后点击生成纪要，系统不再输出幻觉文本，而是在结束界面提示“录音为静音（麦克风未采集到有效声音，峰值 1），请检查麦克风设备/权限，或改用‘导入录音生成纪要’”，见图 12；②使用 Windows SAPI 语音合成生成 40 余秒中文会议样例录音（内容包含项目例会、组长汇报、研发音视频采集、测试提出问题与修复、答辩安排等），通过“导入录音生成纪要”走完整 Whisper 链路，成功生成 198 字简体纪要并入库、落盘 TXT，见图 15；③JUnit WhisperServiceTest 2 项全部通过，最终回归 16/16 通过。")
-    add_image(a_fix_body, os.path.join(SHOT, "07_meeting_done.png"), 13.6, "图 18  BUG-002 复测截图：结束会议时正确识别静音并提示（不再生成幻觉纪要）")
-    add_image(a_fix_body, os.path.join(SHOT, "08_minutes_imported.png"), 13.6, "图 19  BUG-002 复测截图：导入有效录音后 Whisper 正常生成纪要并持久化")
+    add_para(a_fix_body, "复测：①实机录制会议结束后点击生成纪要，系统不再输出幻觉文本，而是在结束界面提示“录音为静音（麦克风未采集到有效声音，峰值 1），请检查麦克风设备/权限，或改用‘导入录音生成纪要’”，见图 13；②使用 Windows SAPI 语音合成生成 40 余秒中文会议样例录音（内容包含项目例会、组长汇报、研发音视频采集、测试提出问题与修复、答辩安排等），通过“导入录音生成纪要”走完整 Whisper 链路，成功生成 198 字简体纪要并入库、落盘 TXT，见图 16；③JUnit WhisperServiceTest 2 项全部通过，最终回归 16/16 通过。")
+    add_image(a_fix_body, os.path.join(SHOT, "07_meeting_done.png"), 13.6, "图 19  BUG-002 复测截图（同图 13）：结束会议时正确识别静音并提示（不再生成幻觉纪要）")
+    add_image(a_fix_body, os.path.join(SHOT, "08_minutes_imported.png"), 13.6, "图 20  BUG-002 复测截图（同图 16）：导入有效录音后 Whisper 正常生成纪要并持久化")
 
     add_heading(a_fix_body, "6.4 BUG-003 Whisper 中文模型绝对路径崩溃", 3)
     add_para(a_fix_body, "复现：项目路径包含中文“面向对象\\2026-12-11_智能会议系统”，当向 whisper-cli 传入含中文的模型绝对路径时进程异常退出（退出码 0xC0000409），无转写输出。修复：将 ProcessBuilder 工作目录设为 whisper 的 Release 目录，模型、可执行文件与输出前缀均使用相对路径或输出相对参数：")
@@ -540,10 +589,10 @@ def build_report():
     add_para(a_fix_body, "复测：导入录音与样例录音转写均成功；输出 198 字纪要，经 OpenCC 繁转简与热词纠错后“姚世雄、闫泽韬、向标、纪要、续费、充值”等专有名词正确。")
 
     add_heading(a_fix_body, "6.5 BUG-004 会议录制视频过短", 3)
-    add_para(a_fix_body, "复现：实机录制约 6 秒后结束，生成的会议 MP4 仅约 0.5 秒。根因：FFmpeg 录制命令中携带 -shortest，当摄像头/麦克风启动耗时不一致时，输出提前结束。修复：移除 -shortest，结束会议时向 FFmpeg 标准输入写入 q，让其在读完当前帧后正常封装收尾。复测：6 秒会议生成 meeting_2_*.mp4（1.72MB）与屏幕录制 *_screen.mp4（2.91MB），meeting 表记录 duration_sec=6、video_path 与 screen_path 均非空，图 12 显示保存成功。")
+    add_para(a_fix_body, "复现：实机录制约 6 秒后结束，生成的会议 MP4 仅约 0.5 秒。根因：FFmpeg 录制命令中携带 -shortest，当摄像头/麦克风启动耗时不一致时，输出提前结束。修复：移除 -shortest，结束会议时向 FFmpeg 标准输入写入 q，让其在读完当前帧后正常封装收尾。复测：6 秒会议生成 meeting_2_*.mp4（1.72MB）与屏幕录制 *_screen.mp4（2.91MB），meeting 表记录 duration_sec=6、video_path 与 screen_path 均非空，图 13 显示保存成功。")
 
     add_heading(a_fix_body, "6.6 最终回归结论", 3)
-    add_para(a_fix_body, "最终回归：mvn test 输出 Tests run: 16, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS；界面验收 12 个场景（12 张截图）全部通过。4 个缺陷均已修复并复测，无遗留阻塞性问题。剩余非阻塞优化方向：为 whisper 模型增加更细粒度领域词表、支持自定义视频码率与录制质量、增加会议列表分页与导出纪要 PDF 等功能。")
+    add_para(a_fix_body, "最终回归：mvn test 输出 Tests run: 16, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS；界面验收 12 个场景（对应 screenshots 目录 12 张截图）及退出登录人工验收全部通过。4 个缺陷均已修复并复测，无遗留阻塞性问题。剩余非阻塞优化方向：为 whisper 模型增加更细粒度领域词表、支持自定义视频码率与录制质量、增加会议列表分页与导出纪要 PDF 等功能。")
 
     # ---- AI 辅助披露（插入到 AI 模板段落之后）
     add_heading(a_ai_body, "AI 辅助工具使用披露", 2)
@@ -589,14 +638,14 @@ def build_report():
     ]
     add_table_before(doc, a_ai_body, ["对比项", "任务书/示例要求", "本系统实际实现", "差异原因与影响"], diff_rows,
                      widths=[2.0, 3.4, 4.5, 4.6], font=7.8)
-    add_para(a_ai_body, "对照设计图形的还原说明：类图中的 5 个 Service、4 个 DAO 与 5 个实体均有同名 Java 类一一对应；用例图中的“发起会议/屏幕共享/结束保存/导入录音/检索纪要”等用例均可在 MainView 与 MeetingRoomView、MinutesView 中操作；时序图的 21 步与 MeetingRoomView.endMeeting、FfmpegService、WhisperService、MinutesService 的调用链一致；网络图与甘特图中的 A~H 任务、负责人、日期与 Git 提交时间（原 SVN r1~r6 迁移为 63449f2~f3956d1，Git 可复现配置为 0f5f8d8，北京时间 2026-12-17）相互印证。")
+    add_para(a_ai_body, "对照设计图形的还原说明：类图中的 5 个 Service、4 个 DAO 与 5 个实体均有同名 Java 类一一对应；用例图中的“发起会议/屏幕共享/结束保存/导入录音/检索纪要”等用例均可在 MainView 与 MeetingRoomView、MinutesView 中操作；时序图的 21 步与 MeetingRoomView.endMeeting、FfmpegService、WhisperService、MinutesService 的调用链一致；网络图与甘特图中的 A~H 任务、负责人、日期与 Git 提交时间（原 SVN r1~r6 迁移为 63449f2~f3956d1，Git 可复现配置为 0f5f8d8 并迭代至 d9b3f76，北京时间 2026-12-17）相互印证。")
 
     # ---- 表6 角色分工
     t_role = T[5]
     role_rows = [
         ("角色A（组长）\n姚世雄", "①需求分析与项目计划制定，编写进度网络图与甘特图；②系统总体架构、类图、用例图、时序图等设计文档；③核心业务编码（会员注册/登录/充值、主工作台、纪要查询界面）；④搭建 Git 仓库并创建 GitHub 公开远程仓库，负责版本提交规范与可复现配置；⑤组织周例会并记录会议纪要；⑥统筹实训报告、汇报 PPT 与答辩视频，协调进度与任务验收。"),
         ("角色B（研发工程师）\n闫泽韬", "①开发环境配置与维护（JDK 17、Maven、JavaFX、MySQL 独立实例端口 3307、FFmpeg、whisper.cpp 与模型、Git 2.56.1 与 GitHub CLI）；②数据库设计与 schema.sql 编写；③核心编码（FFmpeg 录制与屏幕共享、Whisper 转写封装、DAO 持久化、DAO 与 Service 联调）；④定位并修复 BUG-001~004，补充热词表与回归测试；⑤协助代码重构、演示脚本调试与 SM_RUNTIME 可复现改造。"),
-        ("角色C（测试工程师）\n向标", "①制定测试策略，设计 24 条系统测试用例（含 16 项 JUnit 自动化用例）；②执行第一轮自动化测试与界面验收，记录失败用例与缺陷现象；③提交缺陷报告（BUG-001~004），跟踪修复状态；④执行第二轮、最终回归复测并汇总测试日志；⑤核对会员到期时间、纪要关键字检索、升级后系统界面展示等验收点。"),
+        ("角色C（测试工程师）\n向标", "①制定测试策略，设计 25 条系统测试用例（含 16 项 JUnit 自动化用例）；②执行第一轮自动化测试与界面验收，记录失败用例与缺陷现象；③提交缺陷报告（BUG-001~004），跟踪修复状态；④执行第二轮、最终回归复测并汇总测试日志；⑤核对会员到期时间、纪要关键字检索、退出登录与升级后系统界面展示等验收点。"),
     ]
     for i, (role, work) in enumerate(role_rows, start=1):
         fill_cell(t_role.rows[i].cells[0], role, size=9, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
@@ -614,7 +663,7 @@ def build_report():
               "环境方面，FFmpeg 官网下载多次卡住，改为从 imageio-ffmpeg 的 wheel 提取可执行文件；HuggingFace 直连失败，改用 hf-mirror.com 下载模型；早期因 TortoiseSVN 安装包不含 svn.exe，改用兼容的 SlikSVN 建立版本历史，后期为公开托管与可复现切换 Git，将 r1~r6 逐版本导出迁移并配置 GitHub 设备授权推送。编码方面，最棘手的是静音检测首版失效——我原以为文件头后就是 PCM，排查后发现 FFmpeg 写入了 LIST/INFO 元数据块，改为按 RIFF 块解析定位 data 块后才正确；中文模型路径崩溃则通过把工作目录切到 Release 并使用相对路径规避。",
               "通过本次研发工作，我对 Java 进程调用外部工具、字符编码、WAV/MP4 封装格式和异常防护有了更具体的认识：工程代码不仅要“能跑”，还要处理设备缺失、静音、异常退出等边界情况，并给出可理解的提示。同时我也学会了先写复现用例再修复、修复后立即跑回归，保证每次提交都是可回归验证的状态。"),
         "C": ("向标",
-              "作为测试工程师，我负责测试计划与用例设计、自动化与界面测试执行、缺陷记录及回归复测。我围绕会员、会议、纪要三条业务线设计了 24 条系统测试用例，其中 JUnit 自动化用例 16 项；执行第一轮测试时发现关键字 % 查询返回全部纪要的失败用例，并在界面验收中记录静音录音幻觉、中文模型路径崩溃、会议视频仅 0.5 秒等问题，整理为 BUG-001~004 跟踪表；修复后完成两轮回归，最终 16/16 通过并汇总测试日志与截图。",
+              "作为测试工程师，我负责测试计划与用例设计、自动化与界面测试执行、缺陷记录及回归复测。我围绕会员、会议、纪要三条业务线设计了 25 条系统测试用例，其中 JUnit 自动化用例 16 项；执行第一轮测试时发现关键字 % 查询返回全部纪要的失败用例，并在界面验收中记录静音录音幻觉、中文模型路径崩溃、会议视频仅 0.5 秒等问题，整理为 BUG-001~004 跟踪表；修复后完成两轮回归，最终 16/16 通过并汇总测试日志与截图；同时补充主工作台退出登录人工验收，确认可清空登录态并返回登录页。",
               "测试中最大的困难是缺陷往往只在特定条件下出现，例如静音幻觉在我第一次测试时看起来像“正常生成了纪要”，必须结合录音物理特征和输出内容才能判定为错误；另外首版静音检测修复后我坚持再次用真实录制文件复测，才暴露出元数据被误当 PCM 的问题，促成补充修复（对应原 SVN r4，Git 迁移提交 fe351b8）。对通配符缺陷，我先用最小输入 % 与 _ 复现，再对照 SQL LIKE 语义定位到 DAO 参数拼接。",
               "这次实训让我认识到测试不是最后“点一遍界面”，而是要从需求出发设计可验证的预期结果，并关注边界值与异常输入。编写 JUnit 用例迫使我理解 Service 的输入输出与异常约定，跟踪缺陷修复也让我熟悉了版本提交与回归流程；今后我会继续保持“缺陷可复现、修复可验证”的测试习惯。"),
     }
@@ -641,7 +690,7 @@ def build_report():
     T[6]._tbl.addprevious(ph)
     anchor_sum = _P(ph, a_summary._parent)
     add_heading(anchor_sum, "1. 实训成果总结", 2)
-    add_para(anchor_sum, "本小组按任务书完成了智能会议系统的设计、编码、测试、缺陷修复与交付。系统使用 Java 17 + JavaFX 17 实现桌面端，包含会议注册、登录、会议（音视频录制、屏幕共享、倒计时）、会员充值（30/90/120 天）、会议纪要（Whisper 转写与持久化）、纪要关键字查询六个模块；采用分层架构与 MySQL 持久化，配有 16 项 JUnit 自动化测试与 12 个真实界面验收场景，最终测试 16/16 通过。项目同时完成了 AON 网络图与甘特图、UML 类图/用例图/时序图、三轮测试日志、缺陷修复记录以及 Git 提交痕迹与 GitHub 公开仓库托管，形成了从计划、设计、实现、测试到交付的完整工程闭环。")
+    add_para(anchor_sum, "本小组按任务书完成了智能会议系统的设计、编码、测试、缺陷修复与交付。系统使用 Java 17 + JavaFX 17 实现桌面端，包含会议注册、登录、会议（音视频录制、屏幕共享、倒计时）、会员充值（30/90/120 天）、会议纪要（Whisper 转写与持久化）、纪要关键字查询六个模块；采用分层架构与 MySQL 持久化，配有 16 项 JUnit 自动化测试、25 条系统测试用例与 12 个真实界面验收场景（另含退出登录人工验收），最终测试 16/16 通过。项目同时完成了 AON 网络图与甘特图、UML 类图/用例图/时序图、三轮测试日志、缺陷修复记录以及 Git 提交痕迹与 GitHub 公开仓库托管，形成了从计划、设计、实现、测试到交付的完整工程闭环。")
     add_para(anchor_sum, "技术亮点包括：①以 FFmpeg DirectShow + gdigrab 实现真实的摄像头、麦克风与桌面录制，并采用 q 信号优雅收尾保证 MP4 可播放；②以 whisper.cpp 本地离线运行 OpenAI Whisper 模型，结合 OpenCC 繁转简与领域热词表提升中文会议专名准确率；③针对静音输入增加 WAV RIFF 块解析的时长/峰值检测与幻觉过滤，避免错误纪要入库；④会员到期时间顺延逻辑、LIKE 通配符转义等细节均通过单元测试固化。")
     add_para(anchor_sum, "不足与改进方向：本机演示环境的麦克风硬件采集为静音，实时会议录音暂依赖“导入录音生成纪要”完成语音识别闭环，后续可更换输入设备并增加音量电平实时显示；目前未接入云支付与云端大模型，未来可将支付与语音识别抽象为接口以支持多种实现；界面为单机演示级屏幕共享，后续可引入 WebRTC 支持多端实时会议。")
     add_heading(anchor_sum, "2. 团队协作总结", 2)
@@ -869,7 +918,7 @@ def build_mgmt_doc():
     table(["角色", "姓名", "主要职责", "交付物"],
           [("组长（A）", "姚世雄", "需求分析、进度计划、架构与 UML 设计、会员/查询模块编码、Git 版本管理、例会组织、报告与答辩统筹", "需求分析、网络图、甘特图、架构/类图/用例图/时序图、实训报告、会议记录、答辩 PPT"),
            ("研发工程师（B）", "闫泽韬", "环境搭建与维护、数据库设计、FFmpeg/Whisper/DAO/会议室界面编码、缺陷修复与回归、SM_RUNTIME 复现改造", "环境配置、schema.sql、核心源码、缺陷修复提交 735fbb3/fe351b8"),
-           ("测试工程师（C）", "向标", "测试计划与用例设计、JUnit 自动化与界面验收执行、缺陷登记与跟踪、回归复测", "24 条测试用例、16 项 JUnit 测试、测试日志、缺陷跟踪表")],
+           ("测试工程师（C）", "向标", "测试计划与用例设计、JUnit 自动化与界面验收执行、缺陷登记与跟踪、回归复测", "25 条测试用例、16 项 JUnit 测试、测试日志、缺陷跟踪表")],
           widths=[2.2, 1.6, 7.2, 5.2], font=8.5)
 
     H("3. 进度计划与网络图/甘特图")
@@ -881,7 +930,7 @@ def build_mgmt_doc():
     img(os.path.join(FIG, "06_项目管理甘特图.png"), "图 2  项目管理甘特图")
 
     H("4. 源码版本管理与提交记录")
-    P("采用 Git 2.56.1 进行版本管理，公开远程仓库托管于 GitHub：https://github.com/2927889968y-lgtm/smart-meeting（默认分支 main）。本地工作副本为 D:\\doubaowork\\runtime\\smartmeeting_git_wc，源码与文档统一由 Git 跟踪；runtime 大文件通过 .gitignore 外置，app.properties 使用 ${runtime} 占位符，AppConfig 按 -Dsm.runtime → SM_RUNTIME 环境变量 → 当前/上级目录 runtime → 原项目 runtime 的顺序解析。仓库最初按任务书用 SVN 建立 r1~r6，后整体改用 Git 重做：将 r1~r6 按原提交时间、作者与说明迁移为 Git 提交（63449f2 初始化、071acd8 初始版本 37 个文件、735fbb3 修复 BUG-001~003、fe351b8 补充修复 BUG-002 与热词、7db1937 文档图表、f3956d1 日志补充），并以 0f5f8d8 补充 Git 可复现配置；本次文档更新后再次提交推送。")
+    P("采用 Git 2.56.1 进行版本管理，公开远程仓库托管于 GitHub：https://github.com/2927889968y-lgtm/smart-meeting（默认分支 main）。本地工作副本为 D:\\doubaowork\\runtime\\smartmeeting_git_wc，源码与文档统一由 Git 跟踪；runtime 大文件通过 .gitignore 外置，app.properties 使用 ${runtime} 占位符，AppConfig 按 -Dsm.runtime → SM_RUNTIME 环境变量 → 当前/上级目录 runtime → 原项目 runtime 的顺序解析。仓库最初按任务书用 SVN 建立 r1~r6，后整体改用 Git 重做：将 r1~r6 按原提交时间、作者与说明迁移为 Git 提交（63449f2 初始化、071acd8 初始版本 37 个文件、735fbb3 修复 BUG-001~003、fe351b8 补充修复 BUG-002 与热词、7db1937 文档图表、f3956d1 日志补充），并以 0f5f8d8 补充 Git 可复现配置；截至本轮文档核查，仓库共有 11 次提交，最新为 d9b3f76（补充 MySQL 独立实例初始化步骤与 my.ini 模板），本次文档补齐后再次提交推送。")
     gtable = []
     g_desc = {
         "63449f2": "chore: 初始化仓库结构（原 r1 迁移）",
@@ -894,7 +943,7 @@ def build_mgmt_doc():
     }
     for h, dt, author, nfiles, msg in git_entries:
         gtable.append((h, dt, author, str(nfiles), g_desc.get(h, msg[:150])))
-    gtable.append(("本次提交", "2026-12-17", "姚世雄", "—", "docs: 文档、图表与 PPT 改写为 Git/GitHub 版本，补充 git 日志/远程/状态证据"))
+    gtable.append(("本次提交", "2026-12-17", "姚世雄", "—", "docs: 补齐退出登录说明与测试用例、主工作台截图、工具对比并同步 Git 日志与答辩 PPT"))
     table(["提交（短哈希）", "提交时间（北京时间）", "提交人", "变更文件数", "提交说明（摘要）"], gtable,
           widths=[2.1, 3.3, 1.5, 1.6, 6.0], font=8.0)
 
@@ -906,8 +955,8 @@ def build_mgmt_doc():
         img(os.path.join(FIG, fn), cap, 14.8 if "类图" not in fn else 15.0)
 
     H("6. 测试计划与用例")
-    P("测试目标：验证会员注册、登录、会员套餐与到期顺延、会议录制/屏幕共享/倒计时、Whisper 纪要生成与持久化、关键字查询六大模块功能正确性、异常处理与界面可用性。测试方法：JUnit 5 自动化单元/集成测试（16 项）与 DemoDriver 驱动真实界面的验收测试（12 个场景）。测试环境：Windows 11、JDK 17、MySQL 8.0.46（端口 3307）、FFmpeg 9.0.2、whisper.cpp 1.8.2 + ggml-small-q5_1。")
-    P("执行结果：第一轮自动化测试 15/16 通过（失败项为 LIKE 通配符 case），界面验收发现 BUG-002/003/004；全部修复后最终回归 16/16 通过（BUILD SUCCESS，2026-12-17 01:03:29），界面 12 个场景全部通过。测试用例明细如下：")
+    P("测试目标：验证会员注册、登录、退出登录、会员套餐与到期顺延、会议录制/屏幕共享/倒计时、Whisper 纪要生成与持久化、关键字查询六大模块功能正确性、异常处理与界面可用性。测试方法：JUnit 5 自动化单元/集成测试（16 项）与 DemoDriver 驱动真实界面的验收测试（12 个场景，另含退出登录人工验收）。测试环境：Windows 11、JDK 17、MySQL 8.0.46（端口 3307）、FFmpeg 9.0.2、whisper.cpp 1.8.2 + ggml-small-q5_1。")
+    P("执行结果：第一轮自动化测试 15/16 通过（失败项为 LIKE 通配符 case），界面验收发现 BUG-002/003/004；全部修复后最终回归 16/16 通过（BUILD SUCCESS，2026-12-17 01:03:29），界面 12 个场景及退出登录人工验收全部通过。测试用例明细如下：")
     table(["序号", "测试功能", "测试步骤描述", "预期结果", "实际结果", "是否通过", "是否修复", "备注"],
           CASE_ROWS, widths=[0.9, 1.7, 2.6, 2.7, 2.7, 1.2, 1.0, 2.2], font=7.2)
 
