@@ -22,7 +22,7 @@
 | ---- | ---- | ---- |
 | 1 | 会议注册 | 会员名称、联系方式、用户类型、密码提交到 MySQL；会员开始时间=注册时刻、结束时间=注册时刻+7天体验期、创建时间一并入库 |
 | 2 | 登录 | 会员名称或手机号 + 密码登录后端会议系统主界面，密码 SHA-256 加密存储 |
-| 3 | 会议模块 | FFmpeg DirectShow 采集摄像头+麦克风录制 MP4；屏幕共享由 FFmpeg gdigrab 录制并叠加 JavaFX Robot 实时预览；JavaFX 实现会议倒计时；会议结束后自动保存视频/屏幕录制文件 |
+| 3 | 会议模块 | FFmpeg DirectShow 采集摄像头+麦克风录制 MP4；支持“开启 / 关闭摄像头”独立开关与同一路摄像头实时预览；屏幕共享由 FFmpeg gdigrab 录制并叠加 JavaFX Robot 实时预览；JavaFX 实现会议倒计时；会议结束后自动保存视频/屏幕录制文件，分段视频自动无损拼接 |
 | 4 | 会员功能 | 会员充值：月会员 30 天（¥30）、季度会员 90 天（¥88）、年会员 120 天（¥128）；模拟在线支付（微信/支付宝），生成充值订单并顺延会员到期时间 |
 | 5 | 会议纪要 | 会议结束后 FFmpeg 提取 16kHz 单声道 WAV，Whisper（whisper.cpp + ggml-small-q5_1 模型）转写为简体中文纪要，写入 MySQL `minutes` 表并保存 TXT 文本 |
 | 6 | 纪要查询 | 按关键字模糊查询纪要标题/正文，LIKE 通配符已转义；支持查看纪要详情；支持导入录音/视频离线生成纪要 |
@@ -186,7 +186,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run.ps1
 powershell -ExecutionPolicy Bypass -File scripts\run.ps1 -Demo login
 ```
 
-`-Demo` 可选值：`seed / login / login_error / register / main / start_dialog / meeting / minutes_import / minutes_search / minutes_search_empty / recharge_pay / recharge_done`。
+`-Demo` 可选值：`seed / login / login_error / register / main / start_dialog / meeting / camera_toggle / minutes_import / minutes_search / minutes_search_empty / recharge_pay / recharge_done`。
 
 ### 4.5 测试账号（初始化脚本 `--demo=seed` 创建）
 

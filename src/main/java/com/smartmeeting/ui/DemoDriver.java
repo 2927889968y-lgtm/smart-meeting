@@ -88,6 +88,7 @@ public final class DemoDriver {
                 });
             }
             case "meeting" -> runMeetingDemo();
+            case "camera_toggle" -> runCameraToggleDemo();
             case "minutes_import" -> {
                 loginDemo();
                 App.showMain("minutes");
@@ -185,6 +186,61 @@ public final class DemoDriver {
                                     exitAfter(300);
                                 });
                             });
+                        });
+                    });
+                });
+            } catch (RuntimeException ex) {
+                ex.printStackTrace();
+                Platform.exit();
+            }
+        });
+    }
+
+    private static void runCameraToggleDemo() {
+        loginDemo();
+        App.showMain("dashboard");
+        after(700, () -> {
+            try {
+                Meeting m = App.MEETING_SERVICE.startMeeting("摄像头开关与实时预览验收", App.getCurrentMember());
+                App.openMeetingRoom(m, 5);
+                after(3500, () -> {
+                    MeetingRoomView room = (MeetingRoomView) App.getStage().getScene().getRoot();
+                    boolean previewOk = room.previewImage.getImage() != null && room.cameraBadge.isVisible();
+                    System.out.println("[camera-demo] initial btn=" + room.cameraBtn.getText()
+                            + " preview=" + previewOk + " badge=" + room.cameraBadge.isVisible());
+                    if (room.cameraBtn.isDisabled() || !room.cameraBtn.getText().equals("关闭摄像头")) {
+                        System.err.println("[camera-demo] FAIL initial");
+                        Platform.exit();
+                        return;
+                    }
+                    room.toggleCamera();
+                    after(3000, () -> {
+                        boolean offOk = room.cameraBtn.getText().equals("开启摄像头")
+                                && !room.cameraBadge.isVisible()
+                                && room.videoSourceLabel.getText().contains("摄像头已关闭");
+                        System.out.println("[camera-demo] after off btn=" + room.cameraBtn.getText()
+                                + " badge=" + room.cameraBadge.isVisible()
+                                + " src=" + room.videoSourceLabel.getText());
+                        if (!offOk) {
+                            System.err.println("[camera-demo] FAIL off");
+                            Platform.exit();
+                            return;
+                        }
+                        room.toggleCamera();
+                        after(3500, () -> {
+                            boolean onOk = room.cameraBtn.getText().equals("关闭摄像头")
+                                    && room.cameraBadge.isVisible()
+                                    && room.previewImage.getImage() != null;
+                            System.out.println("[camera-demo] after on btn=" + room.cameraBtn.getText()
+                                    + " preview=" + (room.previewImage.getImage() != null) + " ok=" + onOk);
+                            if (!onOk) {
+                                System.err.println("[camera-demo] FAIL on");
+                                Platform.exit();
+                                return;
+                            }
+                            System.out.println("[camera-demo] PASS");
+                            room.endMeeting();
+                            waitUntil(() -> room.doneOverlay.isVisible(), 180000, () -> exitAfter(300));
                         });
                     });
                 });

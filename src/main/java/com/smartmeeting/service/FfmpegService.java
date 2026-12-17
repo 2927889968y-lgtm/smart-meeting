@@ -1,11 +1,14 @@
 package com.smartmeeting.service;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -84,23 +87,31 @@ public class FfmpegService {
     }
 
     /**
-     * 开始会议录制：优先使用摄像头 + 麦克风（DirectShow），设备缺失时自动降级为屏幕采集 + 静音音频。
+     * 开始会议录制：摄像头开启时使用 DirectShow 摄像头 + 麦克风；摄像头关闭或缺失时使用桌面采集 + 音频。
+     * 输出统一归一化为 1280x720 / 15fps，便于摄像头开关切换后的分段视频无损拼接。
+     * frameSink 非空且使用摄像头时，同时从 stdout 输出 MJPEG 帧供 JavaFX 实时预览。
      */
     public synchronized void startRecording(Path outFile, String camera, String mic, Consumer<String> logSink) throws IOException {
+        startRecording(outFile, camera, mic, logSink, null);
+    }
+
+    public synchronized void startRecording(Path outFile, String camera, String mic, Consumer<String> logSink,
+                                            Consumer<byte[]> frameSink) throws IOException {
         if (recordProcess != null && recordProcess.isAlive()) {
             return;
         }
         Files.createDirectories(outFile.getParent());
+        boolean useCamera = camera != null && !camera.isBlank();
         List<String> cmd = new ArrayList<>();
         cmd.add(ffmpeg.toString());
         cmd.add("-y");
         cmd.add("-hide_banner");
         cmd.add("-loglevel");
         cmd.add("warning");
-        if (camera != null && !camera.isBlank()) {
+        if (useCamera) {
             cmd.addAll(List.of("-f", "dshow", "-rtbufsize", "80M", "-i", "video=" + camera));
         } else {
-            cmd.addAll(List.of("-f", "gdigrab", "-framerate", "10", "-i", "desktop"));
+            cmd.addAll(List.of("-f", "gdigrab", "-framerate", "15", "-i", "desktop"));
         }
         if (mic != null && !mic.isBlank()) {
             cmd.addAll(List.of("-f", "dshow", "-rtbufsize", "64M", "-i", "audio=" + mic));
@@ -108,10 +119,18 @@ public class FfmpegService {
             cmd.addAll(List.of("-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"));
         }
         cmd.addAll(List.of("-map", "0:v:0", "-map", "1:a:0",
+                "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1",
                 "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-r", "15",
                 "-c:a", "aac", "-b:a", "128k", outFile.toString()));
+        if (useCamera && frameSink != null) {
+            // 同一路摄像头输入额外输出 MJPEG 预览流，避免第二个进程抢占摄像头设备
+            cmd.addAll(List.of("-map", "0:v:0",
+                    "-vf", "fps=4,scale=640:-2",
+                    "-c:v", "mjpeg", "-q:v", "6",
+                    "-f", "image2pipe", "pipe:1"));
+        }
         recordLog.setLength(0);
-        recordProcess = startProcess(cmd, "record", logSink);
+        recordProcess = startProcess(cmd, "record", logSink, frameSink);
     }
 
     /** 开始屏幕共享录制：FFmpeg gdigrab 采集整个桌面。 */
@@ -124,15 +143,15 @@ public class FfmpegService {
                 "-f", "gdigrab", "-framerate", "10", "-i", "desktop",
                 "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-r", "10",
                 outFile.toString());
-        screenProcess = startProcess(cmd, "screen", logSink);
+        screenProcess = startProcess(cmd, "screen", logSink, null);
     }
 
-    private Process startProcess(List<String> cmd, String tag, Consumer<String> logSink) throws IOException {
+    private Process startProcess(List<String> cmd, String tag, Consumer<String> logSink, Consumer<byte[]> frameSink) throws IOException {
         ProcessBuilder pb = new ProcessBuilder(cmd);
-        pb.redirectErrorStream(true);
+        pb.redirectErrorStream(false);
         Process p = pb.start();
-        Thread reader = new Thread(() -> {
-            try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+        Thread errReader = new Thread(() -> {
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getErrorStream(), StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = br.readLine()) != null) {
                     if (line.contains("real-time buffer") || line.contains("Last message repeated")) {
@@ -147,9 +166,46 @@ public class FfmpegService {
             } catch (IOException ignored) {
             }
         }, "ffmpeg-log-" + tag);
-        reader.setDaemon(true);
-        reader.start();
+        errReader.setDaemon(true);
+        errReader.start();
+        if (frameSink != null) {
+            Thread frameReader = new Thread(() -> readMjpegStream(p.getInputStream(), frameSink), "ffmpeg-frame-" + tag);
+            frameReader.setDaemon(true);
+            frameReader.start();
+        }
         return p;
+    }
+
+    /** 解析 FFmpeg image2pipe 输出的连续 MJPEG（FFD8 ... FFD9）帧。 */
+    private static void readMjpegStream(InputStream in, Consumer<byte[]> frameSink) {
+        ByteArrayOutputStream frame = new ByteArrayOutputStream(65536);
+        boolean inFrame = false;
+        int prev = -1;
+        try {
+            int b;
+            while ((b = in.read()) != -1) {
+                if (!inFrame) {
+                    if (prev == 0xFF && b == 0xD8) {
+                        inFrame = true;
+                        frame.reset();
+                        frame.write(0xFF);
+                        frame.write(0xD8);
+                    }
+                } else {
+                    frame.write(b);
+                    if (prev == 0xFF && b == 0xD9) {
+                        byte[] jpeg = frame.toByteArray();
+                        inFrame = false;
+                        try {
+                            frameSink.accept(jpeg);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+                prev = b;
+            }
+        } catch (IOException ignored) {
+        }
     }
 
     /** 向 FFmpeg 标准输入发送 q，让其完成文件收尾并自动保存。 */
@@ -205,6 +261,47 @@ public class FfmpegService {
         if (code != 0 || !Files.isRegularFile(wavOut) || Files.size(wavOut) == 0) {
             throw new IOException("FFmpeg 提取音频失败(code=" + code + "): " + out.trim());
         }
+    }
+
+    /** 将摄像头开关切换产生的多个同参数 MP4 分段无损拼接为最终会议视频。 */
+    public Path concatVideos(List<Path> parts, Path outFile) throws IOException, InterruptedException {
+        if (parts == null || parts.isEmpty()) {
+            return null;
+        }
+        Files.createDirectories(outFile.getParent());
+        if (parts.size() == 1) {
+            Files.move(parts.get(0), outFile, StandardCopyOption.REPLACE_EXISTING);
+            return outFile;
+        }
+        Path listFile = outFile.resolveSibling(outFile.getFileName().toString() + ".concat.txt");
+        StringBuilder sb = new StringBuilder();
+        for (Path p : parts) {
+            String escaped = p.toAbsolutePath().toString().replace('\\', '/').replace("'", "'\\''");
+            sb.append("file '").append(escaped).append("'\n");
+        }
+        Files.writeString(listFile, sb.toString(), StandardCharsets.UTF_8);
+        List<String> cmd = List.of(ffmpeg.toString(), "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "concat", "-safe", "0", "-i", listFile.toString(),
+                "-c", "copy", outFile.toString());
+        ProcessBuilder pb = new ProcessBuilder(cmd);
+        pb.redirectErrorStream(true);
+        Process p = pb.start();
+        String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        int code = p.waitFor();
+        try {
+            Files.deleteIfExists(listFile);
+        } catch (IOException ignored) {
+        }
+        if (code != 0 || !Files.isRegularFile(outFile) || Files.size(outFile) == 0) {
+            throw new IOException("FFmpeg 拼接分段视频失败(code=" + code + "): " + out.trim());
+        }
+        for (Path part : parts) {
+            try {
+                Files.deleteIfExists(part);
+            } catch (IOException ignored) {
+            }
+        }
+        return outFile;
     }
 
     /** 将任意音频/视频文件转为 16kHz 单声道 WAV。 */

@@ -4,6 +4,7 @@ import com.smartmeeting.App;
 import com.smartmeeting.config.AppConfig;
 import com.smartmeeting.entity.Meeting;
 import com.smartmeeting.entity.MeetingMinutes;
+import com.smartmeeting.service.BusinessException;
 import com.smartmeeting.service.FfmpegService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -25,9 +26,13 @@ import javafx.scene.layout.VBox;
 import javafx.scene.robot.Robot;
 import javafx.util.Duration;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** 会议室界面：FFmpeg 录制、倒计时、屏幕共享预览、结束会议并生成会议纪要。 */
@@ -59,7 +64,12 @@ public class MeetingRoomView extends StackPane {
     final StackPane previewStack = new StackPane();
     final ImageView previewImage = new ImageView();
     final VBox placeholder = new VBox(10);
+    final Label previewIcon = new Label("🖥");
+    final Label previewHint = new Label("屏幕共享未开启");
+    final Label previewHint2 = new Label("点击右侧“开始屏幕共享”，可实时预览并录制当前桌面");
     final Label shareBadge = new Label("● 屏幕共享中 · FFmpeg 正在录制桌面");
+    final Label cameraBadge = new Label("● 摄像头实时预览");
+    final Button cameraBtn = new Button("关闭摄像头");
     final Button shareBtn = new Button("开始屏幕共享");
     final Button endBtn = new Button("结束会议并生成纪要");
     final ProgressIndicator progress = new ProgressIndicator();
@@ -73,6 +83,12 @@ public class MeetingRoomView extends StackPane {
     private Timeline previewTimeline;
     private Robot robot;
     private MeetingMinutes generatedMinutes;
+    private boolean cameraOn;
+    private boolean switchingCamera = false;
+    private final List<Path> recordParts = new ArrayList<>();
+    private int recordPartSeq = 0;
+    private Path currentRecordPart;
+    private Image lastCameraFrame;
 
     public MeetingRoomView(Meeting meeting, int durationMinutes) {
         this.meeting = meeting;
@@ -82,6 +98,7 @@ public class MeetingRoomView extends StackPane {
 
         devices = ffmpeg.detectDevices();
         camera = devices.defaultCamera();
+        cameraOn = camera != null;
         mic = devices.defaultMic();
         String ts = java.time.LocalDateTime.now().format(TS);
         recordFile = AppConfig.mediaDir().resolve("recordings").resolve("meeting_" + meeting.getId() + "_" + ts + ".mp4");
@@ -128,19 +145,22 @@ public class MeetingRoomView extends StackPane {
         previewImage.fitWidthProperty().bind(previewStack.widthProperty().subtract(40));
         previewImage.fitHeightProperty().bind(previewStack.heightProperty().subtract(40));
 
-        Label icon = new Label("🖥");
-        icon.setStyle("-fx-font-size:44px;");
-        Label hint = UiUtils.label("屏幕共享未开启", "preview-hint");
-        Label hint2 = UiUtils.label("点击右侧“开始屏幕共享”，可实时预览并录制当前桌面", "side-key");
-        placeholder.getChildren().addAll(icon, hint, hint2);
+        previewIcon.setStyle("-fx-font-size:44px;");
+        previewHint.getStyleClass().add("preview-hint");
+        previewHint2.getStyleClass().add("side-key");
+        placeholder.getChildren().addAll(previewIcon, previewHint, previewHint2);
         placeholder.setAlignment(Pos.CENTER);
 
         shareBadge.getStyleClass().add("preview-badge");
         StackPane.setAlignment(shareBadge, Pos.TOP_LEFT);
         StackPane.setMargin(shareBadge, new Insets(20, 0, 0, 20));
         UiUtils.setVisible(shareBadge, false);
+        cameraBadge.getStyleClass().add("preview-badge");
+        StackPane.setAlignment(cameraBadge, Pos.TOP_LEFT);
+        StackPane.setMargin(cameraBadge, new Insets(20, 0, 0, 20));
+        UiUtils.setVisible(cameraBadge, false);
 
-        previewStack.getChildren().addAll(placeholder, previewImage, shareBadge);
+        previewStack.getChildren().addAll(placeholder, previewImage, cameraBadge, shareBadge);
         return previewStack;
     }
 
@@ -154,7 +174,7 @@ public class MeetingRoomView extends StackPane {
         audioSourceLabel.getStyleClass().add("side-val");
         audioSourceLabel.setWrapText(true);
         recStateLabel.getStyleClass().add("side-val-rec");
-        videoSourceLabel.setText(camera != null ? "摄像头 · " + camera : "桌面采集（未检测到摄像头，自动降级）");
+        videoSourceLabel.setText(camera != null && cameraOn ? "摄像头 · " + camera : (camera == null ? "桌面采集（未检测到摄像头，自动降级）" : "桌面采集（摄像头已关闭）"));
         audioSourceLabel.setText(mic != null ? "麦克风 · " + mic : "静音源（未检测到麦克风，自动降级）");
         pathLabel.getStyleClass().add("side-key");
         pathLabel.setWrapText(true);
@@ -168,6 +188,13 @@ public class MeetingRoomView extends StackPane {
         infoBox.getStyleClass().add("side-box");
 
         Label recTitle = UiUtils.label("录制与共享", "side-title");
+        cameraBtn.getStyleClass().add("share-btn");
+        cameraBtn.setOnAction(e -> toggleCamera());
+        updateCameraUi();
+        if (camera == null) {
+            cameraBtn.setText("未检测到摄像头");
+            cameraBtn.setDisable(true);
+        }
         shareBtn.getStyleClass().add("share-btn");
         shareBtn.setOnAction(e -> toggleScreenShare());
         endBtn.getStyleClass().add("end-btn");
@@ -178,7 +205,7 @@ public class MeetingRoomView extends StackPane {
         statusLabel.getStyleClass().add("status-bar");
         statusLabel.setWrapText(true);
         statusLabel.setMinHeight(36);
-        VBox recBox = new VBox(10, shareBtn, endBtn, progress, statusLabel, pathLabel);
+        VBox recBox = new VBox(10, cameraBtn, shareBtn, endBtn, progress, statusLabel, pathLabel);
         recBox.getStyleClass().add("side-box");
 
         Region sp = new Region();
@@ -212,17 +239,139 @@ public class MeetingRoomView extends StackPane {
             return;
         }
         try {
-            ffmpeg.startRecording(recordFile, camera, mic, msg -> Platform.runLater(() -> {
-                // 仅展示关键错误，避免刷屏
-                if (msg.contains("Error") || msg.contains("failed") || msg.contains("No such")) {
-                    statusLabel.setText(msg.length() > 90 ? msg.substring(0, 90) + "…" : msg);
-                }
-            }));
-            statusLabel.setText("录制中：FFmpeg 正在采集音视频，会议结束后自动保存 MP4");
+            startRecordSegment();
+            statusLabel.setText(cameraOn
+                    ? "录制中：FFmpeg 正在采集摄像头、麦克风并实时预览，会议结束后自动保存 MP4"
+                    : "录制中：FFmpeg 正在采集桌面与麦克风，会议结束后自动保存 MP4");
         } catch (Exception e) {
             recStateLabel.setText("● 录制启动失败");
             statusLabel.setText("录制启动失败：" + e.getMessage());
         }
+    }
+
+    private void startRecordSegment() throws IOException {
+        recordPartSeq++;
+        String base = recordFile.getFileName().toString().replaceFirst("\\.mp4$", "");
+        Path part = recordFile.resolveSibling(base + "_part" + recordPartSeq + ".mp4");
+        recordParts.add(part);
+        currentRecordPart = part;
+        java.util.function.Consumer<byte[]> frameSink = cameraOn && camera != null ? this::onCameraFrame : null;
+        ffmpeg.startRecording(part, cameraOn ? camera : null, mic, msg -> Platform.runLater(() -> {
+            // 仅展示关键错误，避免刷屏
+            if (msg.contains("Error") || msg.contains("failed") || msg.contains("No such")) {
+                statusLabel.setText(msg.length() > 90 ? msg.substring(0, 90) + "…" : msg);
+            }
+        }), frameSink);
+        refreshPreviewState();
+    }
+
+    private void onCameraFrame(byte[] jpeg) {
+        Platform.runLater(() -> {
+            try {
+                Image img = new Image(new ByteArrayInputStream(jpeg));
+                if (img.isError()) {
+                    return;
+                }
+                lastCameraFrame = img;
+                if (!screenSharing && cameraOn && !ending) {
+                    previewImage.setImage(img);
+                    UiUtils.setVisible(placeholder, false);
+                }
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    void updateCameraUi() {
+        cameraBtn.setText(cameraOn ? "关闭摄像头" : "开启摄像头");
+        videoSourceLabel.setText(camera != null && cameraOn
+                ? "摄像头 · " + camera
+                : (camera == null ? "桌面采集（未检测到摄像头，自动降级）" : "桌面采集（摄像头已关闭）"));
+        refreshPreviewState();
+    }
+
+    private void refreshPreviewState() {
+        if (screenSharing) {
+            UiUtils.setVisible(placeholder, false);
+            UiUtils.setVisible(shareBadge, true);
+            UiUtils.setVisible(cameraBadge, false);
+            return;
+        }
+        UiUtils.setVisible(shareBadge, false);
+        boolean cameraActive = camera != null && cameraOn;
+        UiUtils.setVisible(cameraBadge, cameraActive);
+        if (cameraActive && lastCameraFrame != null) {
+            previewImage.setImage(lastCameraFrame);
+            UiUtils.setVisible(placeholder, false);
+            return;
+        }
+        previewImage.setImage(null);
+        UiUtils.setVisible(placeholder, true);
+        if (cameraActive) {
+            previewIcon.setText("📷");
+            previewHint.setText("摄像头预览中…");
+            previewHint2.setText("实时画面将在录制启动后显示");
+        } else if (camera != null) {
+            previewIcon.setText("📷");
+            previewHint.setText("摄像头已关闭");
+            previewHint2.setText("点击右侧“开启摄像头”恢复实时预览与录制");
+        } else {
+            previewIcon.setText("🖥");
+            previewHint.setText("未检测到摄像头");
+            previewHint2.setText("点击右侧“开始屏幕共享”，可实时预览并录制当前桌面");
+        }
+    }
+
+    void toggleCamera() {
+        if (ending || switchingCamera || camera == null) {
+            return;
+        }
+        switchingCamera = true;
+        final boolean targetOn = !cameraOn;
+        cameraBtn.setDisable(true);
+        shareBtn.setDisable(true);
+        endBtn.setDisable(true);
+        statusLabel.setText("正在" + (targetOn ? "开启" : "关闭") + "摄像头，请稍候…");
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() {
+                ffmpeg.stopRecording();
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> {
+            switchingCamera = false;
+            if (ending) {
+                return;
+            }
+            cameraBtn.setDisable(false);
+            shareBtn.setDisable(false);
+            endBtn.setDisable(false);
+            cameraOn = targetOn;
+            if (!cameraOn) {
+                lastCameraFrame = null;
+            }
+            updateCameraUi();
+            try {
+                startRecordSegment();
+                statusLabel.setText(cameraOn
+                        ? "摄像头已开启：FFmpeg 正在采集摄像头、麦克风并实时预览"
+                        : "摄像头已关闭：已切换为桌面采集 + 麦克风录制");
+            } catch (Exception ex) {
+                statusLabel.setText("切换摄像头失败：" + ex.getMessage());
+            }
+        });
+        task.setOnFailed(e -> {
+            switchingCamera = false;
+            cameraBtn.setDisable(false);
+            shareBtn.setDisable(false);
+            endBtn.setDisable(false);
+            Throwable ex = task.getException();
+            statusLabel.setText("切换摄像头失败：" + (ex == null ? "未知错误" : ex.getMessage()));
+        });
+        Thread th = new Thread(task, "toggle-camera");
+        th.setDaemon(true);
+        th.start();
     }
 
     private void startTimer() {
@@ -265,8 +414,8 @@ public class MeetingRoomView extends StackPane {
                 screenSharing = true;
                 shareBtn.setText("停止屏幕共享");
                 shareBtn.getStyleClass().add("share-btn-active");
-                UiUtils.setVisible(shareBadge, true);
-                UiUtils.setVisible(placeholder, false);
+                refreshPreviewState();
+                previewImage.setImage(null);
                 startPreview();
                 statusLabel.setText("屏幕共享中：JavaFX 实时预览桌面，FFmpeg 同步录制屏幕共享视频");
             } catch (Exception e) {
@@ -305,19 +454,17 @@ public class MeetingRoomView extends StackPane {
         if (previewTimeline != null) {
             previewTimeline.stop();
         }
-        previewImage.setImage(null);
-        UiUtils.setVisible(placeholder, true);
-        UiUtils.setVisible(shareBadge, false);
         shareBtn.setText("开始屏幕共享");
         shareBtn.getStyleClass().remove("share-btn-active");
         if (ffmpeg.isScreenRecording()) {
             ffmpeg.stopScreenRecording();
         }
+        refreshPreviewState();
     }
 
-    /** 结束会议：停止录制 -> 保存会议 -> 提取音频 -> Whisper 生成纪要。 */
+    /** 结束会议：停止录制 -> 拼接摄像头切换分段 -> 保存会议 -> 提取音频 -> Whisper 生成纪要。 */
     void endMeeting() {
-        if (ending) {
+        if (ending || switchingCamera) {
             return;
         }
         ending = true;
@@ -327,6 +474,7 @@ public class MeetingRoomView extends StackPane {
         if (previewTimeline != null) {
             previewTimeline.stop();
         }
+        cameraBtn.setDisable(true);
         shareBtn.setDisable(true);
         endBtn.setDisable(true);
         UiUtils.setVisible(progress, true);
@@ -342,13 +490,27 @@ public class MeetingRoomView extends StackPane {
                     ffmpeg.stopScreenRecording();
                 }
                 ffmpeg.stopRecording();
-                String videoPath = Files.exists(recordFile) && recordFile.toFile().length() > 0 ? recordFile.toString() : null;
+                Path usableVideo = null;
+                try {
+                    usableVideo = ffmpeg.concatVideos(new ArrayList<>(recordParts), recordFile);
+                } catch (Exception mergeEx) {
+                    // 分段拼接异常时回退到当前最后一段，避免整场会议无法保存
+                    if (currentRecordPart != null && Files.isRegularFile(currentRecordPart)
+                            && currentRecordPart.toFile().length() > 0) {
+                        usableVideo = currentRecordPart;
+                    }
+                }
+                String videoPath = usableVideo != null && Files.exists(usableVideo) && usableVideo.toFile().length() > 0
+                        ? usableVideo.toString() : null;
                 String screenPath = hadScreen && Files.exists(screenFile) && screenFile.toFile().length() > 0 ? screenFile.toString() : null;
                 Meeting updated = App.MEETING_SERVICE.endMeeting(meeting, finalElapsed, videoPath, screenPath, null);
                 MeetingMinutes mm = null;
                 String error = null;
                 try {
-                    mm = App.MINUTES_SERVICE.generateFromMeeting(updated, recordFile);
+                    if (usableVideo == null) {
+                        throw new BusinessException("会议录制文件不存在，无法生成纪要");
+                    }
+                    mm = App.MINUTES_SERVICE.generateFromMeeting(updated, usableVideo);
                     String audio = AppConfig.mediaDir().resolve("audio").resolve("meeting_" + meeting.getId() + ".wav").toString();
                     updated = App.MEETING_SERVICE.endMeeting(updated, finalElapsed, videoPath, screenPath, audio);
                 } catch (RuntimeException ex) {
@@ -371,6 +533,7 @@ public class MeetingRoomView extends StackPane {
             Throwable ex = task.getException();
             statusLabel.setText("结束会议失败：" + (ex == null ? "未知错误" : ex.getMessage()));
             ending = false;
+            cameraBtn.setDisable(false);
             endBtn.setDisable(false);
             shareBtn.setDisable(false);
         });
@@ -386,7 +549,7 @@ public class MeetingRoomView extends StackPane {
         StringBuilder sb = new StringBuilder();
         sb.append("会议主题：").append(updated.getTitle()).append('\n');
         sb.append("会议时长：").append(String.format("%02d:%02d", updated.getDurationSec() / 60, updated.getDurationSec() % 60)).append('\n');
-        sb.append("会议视频：").append(videoPath == null ? "未生成" : recordFile.getFileName() + "（" + sizeMB(recordFile) + " MB）").append('\n');
+        sb.append("会议视频：").append(videoPath == null ? "未生成" : Path.of(videoPath).getFileName() + "（" + sizeMB(Path.of(videoPath)) + " MB）").append('\n');
         sb.append("屏幕共享录制：").append(screenPath == null ? "未开启" : screenFile.getFileName() + "（" + sizeMB(screenFile) + " MB）").append('\n');
         sb.append("音频文件：").append(updated.getAudioPath() == null ? "-" : Path.of(updated.getAudioPath()).getFileName()).append('\n');
         if (mm != null) {
