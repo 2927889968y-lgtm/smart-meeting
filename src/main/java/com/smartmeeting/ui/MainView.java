@@ -3,6 +3,8 @@ package com.smartmeeting.ui;
 import com.smartmeeting.App;
 import com.smartmeeting.entity.Meeting;
 import com.smartmeeting.entity.Member;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -54,6 +56,10 @@ public class MainView extends StackPane {
 
     private String currentPage = "";
 
+    private Label heroSubLabel;
+    private Label memberExpireHintLabel;
+    private final Timeline memberRefreshTimer;
+
     public MainView() {
         BorderPane base = new BorderPane();
         base.setTop(buildHeader());
@@ -63,6 +69,19 @@ public class MainView extends StackPane {
         buildStartOverlay();
         UiUtils.setVisible(startOverlay, false);
         getChildren().addAll(base, startOverlay);
+
+        memberView.setOnMemberChanged(this::refreshMemberUi);
+        memberRefreshTimer = new Timeline(new KeyFrame(javafx.util.Duration.seconds(30), e -> refreshMemberUi()));
+        memberRefreshTimer.setCycleCount(Timeline.INDEFINITE);
+        sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                memberRefreshTimer.stop();
+            } else {
+                refreshMemberUi();
+                memberRefreshTimer.play();
+            }
+        });
+
         showPage("dashboard");
     }
 
@@ -161,6 +180,43 @@ public class MainView extends StackPane {
         }
     }
 
+    /** 会员状态变化或定时器触发时，刷新顶部徽章、工作台与会员中心。 */
+    void refreshMemberUi() {
+        Member m = App.getCurrentMember();
+        if (m == null) {
+            return;
+        }
+        refreshHeader();
+        if ("dashboard".equals(currentPage)) {
+            refreshDashboardMemberInfo();
+        }
+        if ("member".equals(currentPage)) {
+            memberView.refreshMember();
+        }
+    }
+
+    private void refreshDashboardMemberInfo() {
+        Member m = App.getCurrentMember();
+        if (m == null) {
+            return;
+        }
+        if (heroSubLabel != null) {
+            heroSubLabel.setText(buildHeroSubText(m));
+        }
+        if (memberExpireHintLabel != null) {
+            memberExpireHintLabel.setText(m.isActive()
+                    ? "有效期至 " + m.getMemberEnd().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                    : "会员已过期");
+        }
+    }
+
+    private String buildHeroSubText(Member m) {
+        LocalDateTime now = LocalDateTime.now();
+        return "今天是 " + now.format(DateTimeFormatter.ofPattern("yyyy年MM月dd日")) + "  ·  "
+                + (m.isActive() ? "会员有效期至 " + m.getMemberEnd().format(FMT) : "会员已过期，请前往会员中心充值")
+                + "  ·  一键开启高清会议录制与 AI 纪要";
+    }
+
     private VBox buildDashboard() {
         Member m = App.getCurrentMember();
         VBox page = new VBox(16);
@@ -168,9 +224,8 @@ public class MainView extends StackPane {
         LocalDateTime now = LocalDateTime.now();
         String greet = now.getHour() < 12 ? "上午好" : now.getHour() < 18 ? "下午好" : "晚上好";
         Label heroTitle = UiUtils.label(greet + "，" + m.getName(), "hero-title");
-        Label heroSub = UiUtils.label("今天是 " + now.format(DateTimeFormatter.ofPattern("yyyy年MM月dd日")) + "  ·  "
-                + (m.isActive() ? "会员有效期至 " + m.getMemberEnd().format(FMT) : "会员已过期，请前往会员中心充值")
-                + "  ·  一键开启高清会议录制与 AI 纪要", "hero-sub");
+        heroSubLabel = UiUtils.label(buildHeroSubText(m), "hero-sub");
+        Label heroSub = heroSubLabel;
         Region hsp = new Region();
         HBox.setHgrow(hsp, Priority.ALWAYS);
         Button startBtn = new Button("＋ 发起新会议");
@@ -192,7 +247,13 @@ public class MainView extends StackPane {
             minutesCount = App.MINUTES_SERVICE.listAll().size();
         } catch (RuntimeException ignored) {
         }
-        VBox s1 = statCard("会员类型", m.getUserType(), "有效期至 " + m.getMemberEnd().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+        memberExpireHintLabel = UiUtils.label(m.isActive()
+                ? "有效期至 " + m.getMemberEnd().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+                : "会员已过期", "muted");
+        VBox s1 = new VBox(4, UiUtils.label("会员类型", "stat-label"),
+                UiUtils.label(m.getUserType(), "stat-value"), memberExpireHintLabel);
+        s1.getStyleClass().add("card");
+        s1.setPadding(new Insets(16, 20, 16, 20));
         VBox s2 = statCard("累计会议", String.valueOf(meetingCount), "已发起并录制的会议");
         VBox s3 = statCard("会议纪要", String.valueOf(minutesCount), "AI 转写并持久化保存");
         HBox stats = new HBox(16);

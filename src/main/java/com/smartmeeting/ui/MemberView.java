@@ -56,6 +56,7 @@ public class MemberView extends StackPane {
 
     final ObservableList<RechargeOrder> orders = FXCollections.observableArrayList();
     final TableView<RechargeOrder> orderTable = new TableView<>();
+    private Runnable onMemberChanged;
 
     public MemberView() {
         getChildren().add(buildBase());
@@ -64,6 +65,10 @@ public class MemberView extends StackPane {
         getChildren().add(payOverlay);
         refreshMember();
         reloadOrders();
+    }
+
+    public void setOnMemberChanged(Runnable onMemberChanged) {
+        this.onMemberChanged = onMemberChanged;
     }
 
     private VBox buildBase() {
@@ -207,6 +212,9 @@ public class MemberView extends StackPane {
             UiUtils.setVisible(payOverlay, false);
             refreshMember();
             reloadOrders();
+            if (onMemberChanged != null) {
+                onMemberChanged.run();
+            }
             UiUtils.setSuccess(toastLabel, "充值成功！「" + selectedPlan.getDisplayName() + "」" + selectedPlan.getDays()
                     + " 天已到账，会员有效期延长至 " + updated.getMemberEnd().format(FMT));
         } catch (RuntimeException ex) {
