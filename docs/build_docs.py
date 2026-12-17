@@ -230,6 +230,15 @@ def read_lines(rel, a, b):
     return "\n".join(lines[a - 1:b])
 
 
+SNAP = os.path.join(DOCS, "retest", "snapshots")
+
+
+def snap_lines(name, a, b):
+    with open(os.path.join(SNAP, name), encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    return "\n".join(lines[a - 1:b])
+
+
 # ---------------------------------------------------------------- 读取 Git 日志
 git_entries = []
 with open(os.path.join(DOCS, "git_log.txt"), encoding="utf-8") as _gf:
@@ -246,8 +255,8 @@ BUG_ROWS = [
      "MinutesDao.searchByKeyword 直接把关键字拼进 LIKE 参数，% 与 _ 被 MySQL 当作通配符。修复：对 \\、%、_ 转义后再拼接 %…%，PreparedStatement 绑定",
      "已修复", "回归测试 search_SqlWildcardCharacters_ShouldBeTreatedAsLiteral 通过"),
     ("BUG-002", "静音录音纪要生成", "无有效声音的录音送入 Whisper 后输出“(字幕:钥)。”“字幕:J，Chong。”等幻觉文本并入库",
-     "whisper.cpp 在静音/噪声上会按训练语料补全字幕组套话。修复：解析 WAV 的 RIFF 块定位 data 块，按 16kHz/16bit 计算时长与 PCM 峰值；时长<1.5s 或峰值<200 直接拒绝并提示；另设幻觉词过滤",
-     "已修复（含一次补充修复）", "首版把 LIST/INFO 元数据误当 PCM 采样导致检测失效；改为 RIFF 块解析后 16/16 通过，界面正确提示静音"),
+     "whisper.cpp 在静音/噪声上会按训练语料补全字幕组套话。修复：转写进程返回后、读取转写文本前，解析 WAV 的 RIFF 块定位 data 块，按 16kHz/16bit 计算时长与 PCM 峰值；时长<1.5s 或峰值<200 直接拒绝并提示；另设幻觉词过滤",
+     "已修复（含一次补充修复）", "首版把 LIST/INFO 元数据误当 PCM 采样导致检测失效；改为 RIFF 块解析后 16/16 通过；0.5s 与 2.0s 静音 WAV 独立复测均被拒绝，界面正确提示静音"),
     ("BUG-003", "Whisper 模型加载", "传入含中文的模型绝对路径时 whisper-cli 崩溃（退出码 0xC0000409），无法转写",
      "将工作目录切换到 whisper Release 目录，模型参数改为相对路径 dir.relativize(...)；规避 whisper.cpp 在 Windows 下对非 ASCII 绝对路径的解析缺陷",
      "已修复", "样例录音与导入录音均成功转写"),
@@ -591,33 +600,71 @@ def build_report():
     add_table_before(doc, a_fix_body, ["缺陷编号", "所属模块", "现象", "原因分析与修复方案", "状态", "复测结果"], [tuple(r) for r in BUG_ROWS],
                      widths=[1.4, 1.7, 3.2, 4.8, 1.4, 2.0], font=7.8)
 
+    BUG_SHOT = os.path.join(SHOT, "bug_retest")
     add_heading(a_fix_body, "6.2 BUG-001 会议纪要关键字查询通配符未转义", 3)
-    add_para(a_fix_body, "复现：在纪要查询页输入“%”或“_”，预期只匹配正文中真正含有该字符的纪要，实际返回全部纪要。根因：MinutesDao.searchByKeyword 将用户关键字直接拼成 LIKE 的 “%keyword%”，% 与 _ 被 MySQL 解释为通配符。修复前代码：")
-    add_code(a_fix_body, "String like = \"%\" + keyword + \"%\";\nps.setString(1, like);\nps.setString(2, like);", "【修复前】")
-    add_para(a_fix_body, "修复后代码：对反斜杠、%（以及 _）进行转义，再交给 PreparedStatement 绑定，关键字按字面量匹配：")
-    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\dao\MinutesDao.java", 42, 46), "【修复后】MinutesDao.searchByKeyword")
-    add_para(a_fix_body, "复测：mvn test 重新执行 MinutesServiceTest，原先失败的 search_SqlWildcardCharacters_ShouldBeTreatedAsLiteral 通过；最终回归 16/16 通过（日志见 docs/测试-最终回归输出.txt）。")
+    add_para(a_fix_body, "缺陷现象与根因：在纪要查询页输入“%”或“_”时返回全部纪要，预期只匹配正文中真正含有该字符的纪要。根因是 MinutesDao.searchByKeyword 将用户关键字直接拼成 LIKE 的 “%keyword%”，% 与 _ 被 MySQL 当作通配符。")
+    add_para(a_fix_body, "1. 修复前完整代码（来源：Git 提交 071acd8，MinutesDao.java 第 37～52 行，完整方法）：", bold=True, indent=False)
+    add_code(a_fix_body, snap_lines("MinutesDao_071acd8.java", 37, 52),
+             "【修复前完整代码】MinutesDao.searchByKeyword（071acd8 原始版本，未做转义）")
+    add_para(a_fix_body, "2. 修复后完整代码：在拼接 LIKE 参数前依次转义反斜杠、%、_，再由 PreparedStatement 绑定参数，使关键字按字面量匹配。", bold=True, indent=False)
+    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\dao\MinutesDao.java", 37, 54),
+             "【修复后完整代码】MinutesDao.searchByKeyword（当前版本，第 37～54 行）")
+    add_para(a_fix_body, "3. 复测文字说明：2026-12-17 在项目工作副本执行定向回归命令 mvn -B test -Dtest=MinutesServiceTest#search_SqlWildcardCharacters_ShouldBeTreatedAsLiteral，退出码 0，输出 Tests run: 1, Failures: 0, Errors: 0, Skipped: 0、BUILD SUCCESS；用例断言关键字“%”“_”按字面量匹配并返回空列表，不再返回全部纪要。mvn test 最终回归 16/16 通过（完整日志见 docs/测试-最终回归输出.txt）。")
+    add_para(a_fix_body, "4. 复测截图：", bold=True, indent=False)
+    add_image(a_fix_body, os.path.join(BUG_SHOT, "bug_001_wildcard_test.png"), 15.0,
+              "图 24  BUG-001 复测截图：LIKE 通配符转义定向 JUnit 用例通过（2026-12-17 实机输出）")
 
     add_heading(a_fix_body, "6.3 BUG-002 静音录音导致 Whisper 幻觉文本", 3)
-    add_para(a_fix_body, "复现：本机演示环境摄像头与麦克风可被 FFmpeg 枚举并录制，但麦克风采集到的 PCM 为数字静音（峰值约 1，约 -91dB）。将该录音送入 Whisper 后，模型输出“(字幕:钥)。”“字幕:J，Chong。”等与会议无关的字幕组套话并写入 minutes 表。根因：whisper.cpp 在没有有效语音时仍会依据训练语料补全文本。修复思路：在调用 whisper-cli 之前对提取出的 WAV 做有效性检查；转写后再过滤典型幻觉词。")
-    add_para(a_fix_body, "首版修复直接按“文件头 44 字节之后即 PCM”计算峰值，结果检测失效——FFmpeg 在 WAV 的 data 块之前写入了 LIST/INFO 元数据块，元数据被误当成采样值，误判为有声音。补充修复改为按 RIFF 块逐块解析，定位真正的 data 块后再统计 PCM 采样最大幅值：")
-    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 78, 96), "【修复后】WhisperService —— WAV RIFF 块解析定位 data 块")
-    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 99, 116), "【修复后】WhisperService —— 时长与静音峰值检测")
-    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 124, 130), "【修复后】WhisperService —— 幻觉文本过滤")
-    add_para(a_fix_body, "复测：①实机录制会议结束后点击生成纪要，系统不再输出幻觉文本，而是在结束界面提示“录音为静音（麦克风未采集到有效声音，峰值 1），请检查麦克风设备/权限，或改用‘导入录音生成纪要’”，见图 13；②使用 Windows SAPI 语音合成生成 40 余秒中文会议样例录音（内容包含项目例会、组长汇报、研发音视频采集、测试提出问题与修复、答辩安排等），通过“导入录音生成纪要”走完整 Whisper 链路，成功生成 198 字简体纪要并入库、落盘 TXT，见图 16；③JUnit WhisperServiceTest 2 项全部通过，最终回归 16/16 通过。")
-    add_image(a_fix_body, os.path.join(SHOT, "07_meeting_done.png"), 13.6, "图 24  BUG-002 复测截图（同图 13）：结束会议时正确识别静音并提示（不再生成幻觉纪要）")
-    add_image(a_fix_body, os.path.join(SHOT, "08_minutes_imported.png"), 13.6, "图 25  BUG-002 复测截图（同图 16）：导入有效录音后 Whisper 正常生成纪要并持久化")
+    add_para(a_fix_body, "缺陷现象与根因：本机演示环境摄像头与麦克风可被 FFmpeg 枚举并录制，但麦克风采集到的 PCM 为数字静音（峰值约 1，约 -91dB）；将该录音送入 Whisper 后，模型输出“(字幕:钥)。”“字幕:J，Chong。”等与会议无关的字幕组套话并写入 minutes 表。根因是 whisper.cpp 在没有有效语音时仍会依据训练语料补全文本。修复分两步：735fbb3 首次在读取转写文本前加入时长/静音检测与幻觉词过滤；复测发现首版按文件头 44 字节后即 PCM 计算，但 FFmpeg 在 data 块前写入 LIST/INFO 元数据块导致误判，fe351b8 改为按 RIFF 块定位真正的 data 块，并补充热词“项标→向标”。")
+    add_para(a_fix_body, "1. 修复前完整代码（来源：Git 提交 071acd8，WhisperService.java 第 20～85 行，完整 transcribe 方法，无任何静音/时长检查与幻觉过滤）：", bold=True, indent=False)
+    add_code(a_fix_body, snap_lines("WhisperService_071acd8.java", 20, 85),
+             "【修复前完整代码】WhisperService.transcribe（071acd8 原始版本）", size=7.2)
+    add_para(a_fix_body, "2. 修复后完整代码：当前 transcribe 方法在 whisper-cli 进程返回后、读取转写文本前，解析 WAV 的 RIFF 块定位 data 块并检查时长（≥1.5 秒）与 PCM 峰值（≥200），随后对转写文本做幻觉词过滤；LEXICON 同步补充“项标→向标”。", bold=True, indent=False)
+    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 20, 135),
+             "【修复后完整代码】WhisperService.transcribe（当前版本，第 20～135 行）", size=7.2)
+    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 138, 143),
+             "【修复后完整代码·配套】WhisperService.LEXICON 热词表（第 138～143 行）", size=7.2)
+    add_para(a_fix_body, "3. 复测文字说明：①独立复测程序 docs/retest/Bug002Retest.java 直接调用生产类 WhisperService.transcribe()，输入 0.5 秒过短 WAV 与 2.0 秒全零静音 WAV，分别被拒绝并提示“录音时长过短（不足1.5秒），无法生成会议纪要”和“录音为静音（麦克风未采集到有效声音，峰值 0），请检查麦克风设备/权限，或改用‘导入录音生成纪要’”，均未返回“(字幕:钥)。”等幻觉文本（图 25）；②界面实机复测：结束 6 秒会议时系统识别静音并给出上述提示，不再生成幻觉纪要（图 26）；③导入 55.66 秒中文会议样例录音走完整 Whisper 链路，成功生成 198 字简体纪要并入库、落盘 TXT（图 27）；④mvn test 最终回归 16/16 通过。")
+    add_para(a_fix_body, "4. 复测截图：", bold=True, indent=False)
+    add_image(a_fix_body, os.path.join(BUG_SHOT, "bug_002_silence_guard.png"), 15.0,
+              "图 25  BUG-002 复测截图：0.5 秒过短与 2.0 秒静音 WAV 被生产代码拒绝（2026-12-17 实机输出）")
+    add_image(a_fix_body, os.path.join(SHOT, "07_meeting_done.png"), 13.6,
+              "图 26  BUG-002 界面复测记录：结束会议时识别静音并提示（与图 13 为同一次界面验收记录）")
+    add_image(a_fix_body, os.path.join(SHOT, "08_minutes_imported.png"), 13.6,
+              "图 27  BUG-002 界面复测记录：导入有效录音后生成 198 字纪要并持久化（与图 16 为同一次界面验收记录）")
 
     add_heading(a_fix_body, "6.4 BUG-003 Whisper 中文模型绝对路径崩溃", 3)
-    add_para(a_fix_body, "复现：项目路径包含中文“面向对象\\2026-12-11_智能会议系统”，当向 whisper-cli 传入含中文的模型绝对路径时进程异常退出（退出码 0xC0000409），无转写输出。修复：将 ProcessBuilder 工作目录设为 whisper 的 Release 目录，模型、可执行文件与输出前缀均使用相对路径或输出相对参数：")
-    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 27, 39), "【修复后】WhisperService —— 使用相对 Release 目录的模型路径")
-    add_para(a_fix_body, "复测：导入录音与样例录音转写均成功；输出 198 字纪要，经 OpenCC 繁转简与热词纠错后“姚世雄、闫泽韬、向标、纪要、续费、充值”等专有名词正确。")
+    add_para(a_fix_body, "缺陷现象与根因：项目路径包含中文“面向对象\\2026-12-11_智能会议系统”，当向 whisper-cli 传入含中文的模型绝对路径（cmd.add(model.toString())）时进程异常退出（退出码 0xC0000409），无转写输出。修复：ProcessBuilder 工作目录设为 whisper 的 Release 目录，模型参数改为相对该目录的路径（dir.relativize(model.toAbsolutePath())，即 ..\\models\\ggml-small-q5_1.bin），规避 whisper.cpp 在 Windows 下对非 ASCII 绝对路径的解析缺陷。")
+    add_para(a_fix_body, "1. 修复前完整代码（来源：Git 提交 071acd8，WhisperService.java 第 20～85 行，完整 transcribe 方法；第 36 行使用 model.toString() 绝对路径）：", bold=True, indent=False)
+    add_code(a_fix_body, snap_lines("WhisperService_071acd8.java", 20, 85),
+             "【修复前完整代码】WhisperService.transcribe（071acd8 原始版本，模型传绝对路径）", size=7.2)
+    add_para(a_fix_body, "2. 修复后完整代码：当前 transcribe 方法第 34～37 行将模型参数改为相对 Release 目录的路径，第 54 行以 Release 目录作为进程工作目录（当前版本同时包含 BUG-002 的静音/时长检测与幻觉过滤）。", bold=True, indent=False)
+    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\WhisperService.java", 20, 135),
+             "【修复后完整代码】WhisperService.transcribe（当前版本，第 20～135 行）", size=7.2)
+    add_para(a_fix_body, "3. 复测文字说明：2026-12-17 编译并运行独立复测入口 docs/retest/Bug003Retest.java，调用生产类 WhisperService.transcribe(runtime\\media\\test\\meeting_sample.wav) 转写 55.66 秒中文样例录音；编译与运行退出码均为 0，输出 transcribe_ok=true、lines=3、chars=198，第一行“各位同事大家好，现在是12月17日上午10点，我们召开智能会议系统项目例会，首先由组长姚世雄汇报项目进度。目前系统已经完成会议注册，用户登录，会议录制，会员充值，会议纪要和纪要查询六个核心模块。”；转写经 OpenCC 繁转简与热词纠错后“姚世雄、闫泽韬、向标、纪要、续费、充值”等专有名词正确，同时 mvn test 最终回归 16/16 通过。")
+    add_para(a_fix_body, "4. 复测截图：", bold=True, indent=False)
+    add_image(a_fix_body, os.path.join(BUG_SHOT, "bug_003_whisper_relative_path.png"), 15.0,
+              "图 28  BUG-003 复测截图：生产代码调用 WhisperService.transcribe() 相对模型路径转写成功（2026-12-17 实机输出）")
 
     add_heading(a_fix_body, "6.5 BUG-004 会议录制视频过短", 3)
-    add_para(a_fix_body, "复现：实机录制约 6 秒后结束，生成的会议 MP4 仅约 0.5 秒。根因：FFmpeg 录制命令中携带 -shortest，当摄像头/麦克风启动耗时不一致时，输出提前结束。修复：移除 -shortest，结束会议时向 FFmpeg 标准输入写入 q，让其在读完当前帧后正常封装收尾。复测：6 秒会议生成 meeting_2_*.mp4（1.72MB）与屏幕录制 *_screen.mp4（2.91MB），meeting 表记录 duration_sec=6、video_path 与 screen_path 均非空，图 13 显示保存成功。")
+    add_para(a_fix_body, "缺陷现象与根因：实机录制约 6 秒后结束，生成的会议 MP4 仅约 0.5 秒，后续无法提取完整音频。根因是早期联调版本的 FFmpeg 录制命令携带 -shortest，当摄像头/麦克风启动耗时不一致时输出提前结束。修复：移除 -shortest，结束会议时由 stop(Process) 向 FFmpeg 标准输入写入 q，让其在读完当前帧后正常封装收尾。说明：该问题在 12-13 首次实机联调阶段即被修复，随后才形成 071acd8 初始提交，Git 历史中不存在含 -shortest 的提交版本；以下“修复前代码”是按当时联调复现记录还原的问题版本（仅输出参数多 -shortest，其余语句与 071acd8 一致），并明确标注为还原版本，不冒充历史提交原文。")
+    add_para(a_fix_body, "1. 修复前完整代码（问题版本按联调复现记录还原：FfmpegService.startRecording 第 89～115 行，输出参数末尾含 -shortest；stop 方法第 164～181 行未改动）：", bold=True, indent=False)
+    add_code(a_fix_body, snap_lines("FfmpegService_bug004_before.java", 89, 115),
+             "【修复前完整代码】FfmpegService.startRecording（问题版本还原：含 -shortest）", size=7.2)
+    add_code(a_fix_body, snap_lines("FfmpegService_bug004_before.java", 164, 181),
+             "【修复前完整代码·配套】FfmpegService.stop（问题版本，写入 q 收尾）", size=7.2)
+    add_para(a_fix_body, "2. 修复后完整代码：当前 startRecording 已移除 -shortest，stop 方法保持不变，结束会议时写入 q 正常收尾并保存 MP4。", bold=True, indent=False)
+    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\FfmpegService.java", 89, 115),
+             "【修复后完整代码】FfmpegService.startRecording（当前版本，第 89～115 行）", size=7.2)
+    add_code(a_fix_body, read_lines(r"src\main\java\com\smartmeeting\service\FfmpegService.java", 164, 181),
+             "【修复后完整代码·配套】FfmpegService.stop（当前版本，第 164～181 行）", size=7.2)
+    add_para(a_fix_body, "3. 复测文字说明：2026-12-17 复测会议 id=2（“智能会议系统项目例会（实机录制）”）：MySQL smart_meeting 库 meeting 表记录 status=已结束、duration_sec=6、video_path 与 screen_path 均非空；主录制文件 meeting_2_20261217_010002.mp4 为 1,801,486 字节（约 1.72 MiB），屏幕录制文件 meeting_2_20261217_010002_screen.mp4 为 3,047,635 字节（约 2.91 MiB）；FFmpeg 9.0.2 探测主视频 Duration: 00:00:06.07、h264 1920x1080 15fps、aac 44100Hz stereo，录制时长与 6 秒会议一致。")
+    add_para(a_fix_body, "4. 复测截图：", bold=True, indent=False)
+    add_image(a_fix_body, os.path.join(BUG_SHOT, "bug_004_recording_duration.png"), 15.0,
+              "图 29  BUG-004 复测截图：MySQL 记录 duration_sec=6，FFmpeg 探测主视频时长 00:00:06.07（2026-12-17 实机输出）")
 
     add_heading(a_fix_body, "6.6 最终回归结论", 3)
-    add_para(a_fix_body, "最终回归：mvn test 输出 Tests run: 16, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS；界面验收 12 个场景（对应 screenshots 根目录 12 张界面截图）及退出登录人工验收全部通过，另有 5 张工具实机输出截图（screenshots/tool_evidence，图 19～图 23）作为工具使用痕迹支撑。4 个缺陷均已修复并复测，无遗留阻塞性问题。剩余非阻塞优化方向：为 whisper 模型增加更细粒度领域词表、支持自定义视频码率与录制质量、增加会议列表分页与导出纪要 PDF 等功能。")
+    add_para(a_fix_body, "最终回归：mvn test 输出 Tests run: 16, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS；界面验收 12 个场景（对应 screenshots 根目录 12 张界面截图）及退出登录人工验收全部通过，另有 5 张工具实机输出截图（screenshots/tool_evidence，图 19～图 23）作为工具使用痕迹支撑。第 6 章 4 个缺陷均按“修复前完整代码 → 修复后完整代码 → 复测文字说明 → 复测截图”的统一结构补齐，复测截图共 6 张（图 24～图 29；其中独立复测截图位于 screenshots/bug_retest，生成脚本 docs/gen_bug_retest_evidence.py，复测入口源码位于 docs/retest），4 个缺陷均已修复并复测，无遗留阻塞性问题。剩余非阻塞优化方向：为 whisper 模型增加更细粒度领域词表、支持自定义视频码率与录制质量、增加会议列表分页与导出纪要 PDF 等功能。")
 
     # ---- AI 辅助披露（插入到 AI 模板段落之后）
     add_heading(a_ai_body, "AI 辅助工具使用披露", 2)
