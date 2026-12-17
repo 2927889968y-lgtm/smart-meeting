@@ -1,0 +1,17 @@
+# 编译与 IDE
+target/
+*.class
+*.log
+.idea/
+*.iml
+.vscode/
+
+# 运行环境与大文件（不纳入 Git，按 README 配置）
+runtime/
+*.mp4
+*.wav
+*.bin
+
+# 临时文件
+Thumbs.db
+.DS_Store

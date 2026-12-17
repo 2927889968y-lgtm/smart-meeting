@@ -8,6 +8,8 @@ import java.util.Properties;
 
 /**
  * 全局配置：读取 classpath 下的 app.properties，并校验外部工具路径。
+ * 支持通过 -Dsm.runtime=... 或环境变量 SM_RUNTIME 指定 runtime 目录，
+ * 以便在任意克隆目录复现运行环境。
  */
 public final class AppConfig {
 
@@ -32,15 +34,56 @@ public final class AppConfig {
         }
     }
 
+    /**
+     * 解析 runtime 目录，优先级：
+     * 1) JVM 参数 -Dsm.runtime=...；2) 环境变量 SM_RUNTIME；
+     * 3) 当前目录或上级目录下的 runtime；4) 本机原有项目 runtime 绝对路径。
+     */
+    public static Path runtimeDir() {
+        String sys = System.getProperty("sm.runtime");
+        if (sys != null && !sys.isBlank()) {
+            return Path.of(sys.trim()).toAbsolutePath().normalize();
+        }
+        String env = System.getenv("SM_RUNTIME");
+        if (env != null && !env.isBlank()) {
+            return Path.of(env.trim()).toAbsolutePath().normalize();
+        }
+        Path cwd = Path.of("").toAbsolutePath();
+        Path parent = cwd.getParent();
+        Path[] candidates = new Path[]{
+                cwd.resolve("runtime"),
+                parent == null ? null : parent.resolve("runtime"),
+                Path.of("D:/doubaowork/面向对象/2026-12-11_智能会议系统/runtime")
+        };
+        for (Path p : candidates) {
+            if (p != null && Files.isDirectory(p.resolve("ffmpeg"))) {
+                return p.toAbsolutePath().normalize();
+            }
+        }
+        for (Path p : candidates) {
+            if (p != null && Files.isDirectory(p)) {
+                return p.toAbsolutePath().normalize();
+            }
+        }
+        return cwd.resolve("runtime").toAbsolutePath().normalize();
+    }
+
     public static String get(String key) {
         if (!loaded) {
             load();
         }
         String sys = System.getProperty("sm." + key);
+        String value;
         if (sys != null && !sys.isBlank()) {
-            return sys.trim();
+            value = sys.trim();
+        } else {
+            value = PROPS.getProperty(key, "").trim();
         }
-        return PROPS.getProperty(key, "").trim();
+        if (value.contains("${runtime}")) {
+            String rt = runtimeDir().toString().replace('\\', '/');
+            value = value.replace("${runtime}", rt);
+        }
+        return value;
     }
 
     public static String dbUrl() {

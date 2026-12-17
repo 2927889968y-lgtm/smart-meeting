@@ -1,9 +1,12 @@
 # 智能会议系统（Smart Meeting System）
 
 武汉商学院 2024 级《面向对象程序设计》期末综合实训项目
+
 - 项目名称：智能会议系统
 - 项目小组：组长 姚世雄（角色A）、研发工程师 闫泽韬（角色B）、测试工程师 向标（角色C）
 - 项目周期：2026-12-11 ~ 2026-12-18
+- GitHub 仓库：<https://github.com/2927889968y-lgtm/smart-meeting>
+- 默认分支：`main`
 
 ## 一、功能模块
 
@@ -12,63 +15,122 @@
 | 1 | 会议注册 | 会员名称、联系方式、用户类型、密码提交到 MySQL；会员开始时间=注册时刻、结束时间=注册时刻+7天体验期、创建时间一并入库 |
 | 2 | 登录 | 会员名称或手机号 + 密码登录后端会议系统主界面，密码 SHA-256 加密存储 |
 | 3 | 会议模块 | FFmpeg DirectShow 采集摄像头+麦克风录制 MP4；屏幕共享由 FFmpeg gdigrab 录制并叠加 JavaFX Robot 实时预览；JavaFX 实现会议倒计时；会议结束后自动保存视频/屏幕录制文件 |
-| 4 | 会员功能 | 会员充值：月会员 30 天（¥30）、季度会员 90 天（¥88）、年会员 120 天（¥128）；模拟在线支付（微信/支付宝/银行卡），生成充值订单并顺延会员到期时间 |
+| 4 | 会员功能 | 会员充值：月会员 30 天（¥30）、季度会员 90 天（¥88）、年会员 120 天（¥128）；模拟在线支付（微信/支付宝），生成充值订单并顺延会员到期时间 |
 | 5 | 会议纪要 | 会议结束后 FFmpeg 提取 16kHz 单声道 WAV，Whisper（whisper.cpp + ggml-small-q5_1 模型）转写为简体中文纪要，写入 MySQL `minutes` 表并保存 TXT 文本 |
 | 6 | 纪要查询 | 按关键字模糊查询纪要标题/正文，LIKE 通配符已转义；支持查看纪要详情；支持导入录音/视频离线生成纪要 |
 
 ## 二、技术栈
 
-- 开发语言：Java 17（面向对象语言）
+- 开发语言：Java 17（Temurin）
 - 界面：JavaFX 17.0.13（纯 Java 代码构建界面 + CSS 主题）
 - 构建：Maven 3.9.5
-- 数据库：MySQL 8.0.46（项目独立实例，端口 3307，数据目录映射至 `runtime/mysql`）
-- 音视频：FFmpeg 9.0.2 essentials（摄像头/麦克风 DirectShow 采集、gdigrab 屏幕采集、H.264/AAC 编码、WAV 提取）
+- 数据库：MySQL 8.0.46（项目独立实例，端口 3307，库名 `smart_meeting`）
+- 音视频：FFmpeg 9.0.2 essentials（DirectShow 采集、gdigrab 屏幕采集、H.264/AAC 编码、WAV 提取）
 - AI 转写：Whisper OpenAI 开源模型（whisper.cpp v1.8.2 运行时，ggml-small-q5_1 模型，OpenCC 繁转简 + 领域热词纠错）
-- 源码管理：Apache Subversion（SlikSVN 1.14.2 客户端，本地仓库 `svn-repo`，工作副本 `smart-meeting`）
+- 源码管理：Git 2.56.1 + GitHub 远程仓库（原 SVN r1~r6 历史已按原时间/说明/作者迁移为 Git 提交）
 - 测试：JUnit 5 自动化测试（16 项）+ JavaFX 演示/验收脚本（`DemoDriver`，`--demo=xxx`）截图
 
 ## 三、目录结构
 
 ```
-2026-12-11_智能会议系统/
-├─ smart-meeting/            SVN 工作副本（trunk）
-│  ├─ pom.xml
-│  ├─ db/schema.sql          数据库建库建表脚本
-│  ├─ src/main/java/com/smartmeeting/
-│  │  ├─ App.java            程序入口与场景切换
-│  │  ├─ config/             配置加载
-│  │  ├─ entity/             实体类与套餐枚举
-│  │  ├─ dao/                数据访问层（JDBC）
-│  │  ├─ service/            业务层（会员/会议/纪要/FFmpeg/Whisper）
-│  │  └─ ui/                 JavaFX 界面（登录/注册/主界面/会议室/会员中心/纪要/验收脚本）
-│  ├─ src/main/resources/    app.properties、app.css、db/schema.sql
-│  └─ src/test/java/          JUnit 5 测试用例
-├─ runtime/                  运行环境（FFmpeg、Whisper 及模型、MySQL 数据、录制产物）
-├─ svn-repo/                 本地 SVN 仓库
-├─ screenshots/              系统运行截图
-├─ figures/                  设计图（架构图、类图、用例图、时序图、网络图、甘特图）
-└─ docs/                     实训报告、设计说明、测试用例、会议纪要等
+smart-meeting/
+├─ pom.xml
+├─ db/schema.sql                数据库建库建表脚本
+├─ scripts/
+│  ├─ start-mysql.ps1           启动项目 MySQL 实例（3307）
+│  └─ run.ps1                   一键启动系统（可选 -Demo 参数）
+├─ src/main/java/com/smartmeeting/
+│  ├─ App.java                  程序入口与场景切换
+│  ├─ config/                   配置加载（支持 SM_RUNTIME 环境变量）
+│  ├─ entity/                   实体类与套餐枚举
+│  ├─ dao/                      数据访问层（JDBC）
+│  ├─ service/                  业务层（会员/会议/纪要/FFmpeg/Whisper）
+│  └─ ui/                       JavaFX 界面（登录/注册/主界面/会议室/会员中心/纪要/验收脚本）
+├─ src/main/resources/          app.properties、app.css、db/schema.sql
+├─ src/test/java/               JUnit 5 测试用例
+├─ docs/                        实训报告、项目管理与测试文档、周例会记录、答辩 PPT、测试与 Git 日志
+├─ figures/                     6 张设计图（架构/类图/用例/时序/网络图/甘特图）
+├─ screenshots/                 12 张真实运行截图
+└─ runtime/                     运行环境（不入库，按下方说明准备或通过 SM_RUNTIME 指向）
 ```
 
-## 四、运行说明
+## 四、环境要求与复现步骤
 
-1. 启动项目 MySQL 实例（端口 3307）：
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\start-mysql.ps1
-   ```
-2. 启动系统（首次运行会自动建库建表）：
-   ```powershell
-   cd smart-meeting
-   mvn javafx:run
-   ```
-   或直接执行 `scripts\run.ps1`。
-3. 演示/验收自动截图（可选）：
-   ```powershell
-   mvn javafx:run "-Djavafx.args=--demo=login"
-   ```
-   可选值：`seed / login / login_error / register / main / start_dialog / meeting / minutes_import / minutes_search / minutes_search_empty / recharge_pay / recharge_done`。
+### 4.1 软件版本
 
-### 测试账号（初始化脚本 `--demo=seed` 创建）
+| 组件 | 版本 | 说明 |
+| ---- | ---- | ---- |
+| JDK | 17（Temurin） | `java -version` 应为 17 |
+| Maven | 3.9.5 | `mvn -version` |
+| MySQL | 8.0.46 | 需要 `mysqld.exe` / `mysqladmin.exe`；默认未加入 PATH 时设置 `SM_MYSQL_BIN` |
+| FFmpeg | 9.0.2 essentials | 放入 `runtime/ffmpeg/ffmpeg.exe` |
+| whisper.cpp | 1.8.2 | `whisper-cli.exe` 及 DLL 放入 `runtime/whisper/Release/` |
+| Whisper 模型 | ggml-small-q5_1 | `runtime/whisper/models/ggml-small-q5_1.bin`（约 181MB）；可选备用 `ggml-base.bin` |
+| Git | 2.56.1 | 仅获取源码时需要 |
+
+### 4.2 runtime 目录布局
+
+Git 仓库不包含大体积二进制文件（FFmpeg、Whisper 模型、MySQL 数据），请准备如下目录，或直接使用原项目 `D:\doubaowork\面向对象\2026-12-11_智能会议系统\runtime`：
+
+```
+runtime/
+├─ ffmpeg/ffmpeg.exe
+├─ whisper/
+│  ├─ Release/whisper-cli.exe + *.dll
+│  └─ models/ggml-small-q5_1.bin、ggml-base.bin
+├─ media/{recordings,audio,minutes}/
+└─ mysql/{my.ini,data}/
+```
+
+获取方式（网络受限时可用镜像）：
+
+- FFmpeg Windows essentials：<https://www.gyan.dev/ffmpeg/builds/>；备选：`python -m pip download imageio-ffmpeg` 后从 wheel 中提取 `ffmpeg.exe`。
+- whisper.cpp Windows 预编译包：<https://github.com/ggml-org/whisper.cpp/releases>（v1.8.2）。
+- Whisper 模型：<https://hf-mirror.com/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin>（原始地址 huggingface.co 直连可能超时）。
+- MySQL 8.0：<https://dev.mysql.com/downloads/mysql/>。项目 MySQL 使用独立数据目录与 3307 端口，`my.ini` 中 `datadir` 建议使用 ASCII 路径（中文路径可能导致实例启动失败）；`root` 为空密码仅用于本机演示。
+
+### 4.3 配置 runtime 路径
+
+程序按以下优先级定位 runtime，无需修改 `app.properties`：
+
+1. JVM 参数 `-Dsm.runtime=<runtime 绝对路径>`
+2. 环境变量 `SM_RUNTIME`
+3. 当前仓库目录下 `./runtime` 或上级目录 `../runtime`
+4. 原项目固定路径 `D:\doubaowork\面向对象\2026-12-11_智能会议系统\runtime`
+
+PowerShell 示例：
+
+```powershell
+git clone https://github.com/2927889968y-lgtm/smart-meeting.git
+cd smart-meeting
+$env:SM_RUNTIME = "D:\doubaowork\面向对象\2026-12-11_智能会议系统\runtime"   # 或把 runtime 放到当前目录则无需设置
+```
+
+如果 MySQL 不在 `D:\MySQL\MySQL Server 8.0\bin` 或 PATH 中：
+
+```powershell
+$env:SM_MYSQL_BIN = "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+```
+
+### 4.4 启动数据库、测试与运行
+
+```powershell
+# 1) 启动项目 MySQL 实例（端口 3307，幂等）
+powershell -ExecutionPolicy Bypass -File scripts\start-mysql.ps1
+
+# 2) 运行 JUnit 5 自动化测试（期望 Tests run: 16, Failures: 0, Errors: 0, BUILD SUCCESS）
+mvn test
+
+# 3) 启动 JavaFX 桌面系统（首次启动自动建库建表）
+powershell -ExecutionPolicy Bypass -File scripts\run.ps1
+
+# 4) 验收脚本模式（自动填写界面并输出截图到 ../screenshots）
+powershell -ExecutionPolicy Bypass -File scripts\run.ps1 -Demo login
+```
+
+`-Demo` 可选值：`seed / login / login_error / register / main / start_dialog / meeting / minutes_import / minutes_search / minutes_search_empty / recharge_pay / recharge_done`。
+
+### 4.5 测试账号（初始化脚本 `--demo=seed` 创建）
 
 | 会员名称 | 手机号 | 密码 | 用户类型 | 会员状态 |
 | -------- | ------ | ---- | -------- | -------- |
@@ -76,14 +138,42 @@
 | 闫泽韬 | 13800000002 | 123456 | 个人用户 | 体验会员7天 |
 | 向标 | 13800000003 | 123456 | 个人用户 | 体验会员7天 |
 
-## 五、测试
+## 五、复现验收清单
+
+1. `mvn test`：16 项 JUnit 全部通过。
+2. `--demo=login`：生成登录截图，主界面显示会员信息。
+3. `--demo=register`：新会员写入 `member` 表（7 天体验期）。
+4. `--demo=recharge_pay` / `recharge_done`：生成充值订单并顺延到期时间。
+5. `--demo=minutes_import`：用样例录音跑通 Whisper 转写并写入 `minutes` 表。
+6. `--demo=minutes_search`：关键字“会员”命中 2 条纪要。
+7. FFmpeg 实机录制需本机有摄像头/麦克风；若麦克风采集为数字静音，系统会提示改用“导入录音生成纪要”。
+
+## 六、Git 版本管理
+
+- 远程仓库：<https://github.com/2927889968y-lgtm/smart-meeting>（公开）
+- 提交历史保留原 SVN r1~r6 的提交时间、说明与作者标识，之后为 Git 切换与文档更新提交。
+- 常用命令：
 
 ```powershell
-cd smart-meeting
-mvn test
+git log --oneline --decorate --graph
+git log --stat
+git status
+git pull
 ```
-当前版本 16 项测试全部通过（会员 8 项、会议/纪要 6 项、转写后处理 2 项）。
 
-## 六、环境路径（`src/main/resources/app.properties`）
+提交说明约定：`feat:` 功能、`fix:` 缺陷修复、`docs:` 文档图表、`chore:` 工程配置。
 
-配置中已写入本机绝对路径；若迁移目录，只需修改 `app.properties` 中 `ffmpeg`、`whisper.dir`、`whisper.model`、`media.dir` 与 `db.url` 即可。
+## 七、文档与设计图
+
+- 实训报告：`docs/智能会议系统-期末实训报告.docx`
+- 项目管理与测试文档：`docs/项目管理计划与测试文档.docx`
+- 周例会记录（两次）：`docs/小组周例会会议记录*.docx`
+- 答辩汇报 PPT：`docs/智能会议系统-答辩汇报.pptx`
+- 设计图：`figures/`；运行截图：`screenshots/`
+
+## 八、已知限制
+
+- 本机麦克风硬件采集为数字静音，纪要演示使用“导入录音生成纪要”入口验证真实 Whisper 链路。
+- 会员支付为模拟支付，不接入真实支付 API。
+- 屏幕共享为单机 gdigrab 录制 + JavaFX Robot 预览，未实现 WebRTC 多端实时。
+- 语音转写使用本地 whisper.cpp 运行 OpenAI Whisper 模型，未调用云端 OpenAI API。
