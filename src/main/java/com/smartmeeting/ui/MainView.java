@@ -140,9 +140,6 @@ public class MainView extends StackPane {
     }
 
     public void showPage(String key) {
-        if (!key.equals(currentPage) && "recording".equals(currentPage)) {
-            recordingView.onLeavePage();
-        }
         currentPage = key;
         navButtons.forEach((k, b) -> {
             b.getStyleClass().remove("nav-btn-active");
@@ -353,7 +350,7 @@ public class MainView extends StackPane {
         card.setPrefWidth(480);
         card.setMaxWidth(480);
         Label t = UiUtils.label("发起新会议", "form-title");
-        Label tip = UiUtils.label("会议开始后默认使用桌面采集 + 麦克风录制（摄像头默认关闭，摄像头与麦克风均可在会议中手动开关），支持屏幕共享，结束后自动保存视频并由 Whisper 生成会议纪要。", "muted");
+        Label tip = UiUtils.label("会议开始后默认使用桌面采集 + 麦克风录制（摄像头默认关闭，摄像头与麦克风均可在会议中手动开关），支持屏幕共享与独立录制，结束后自动保存视频并由 Whisper 生成会议纪要。", "muted");
         tip.setWrapText(true);
         Label c1 = UiUtils.label("会议主题", "caption");
         topicField.getStyleClass().add("input");

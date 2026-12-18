@@ -362,60 +362,98 @@ public final class DemoDriver {
 
     private static void runRecordingManagerDemo() {
         loginDemo();
-        App.showMain("recording");
-        after(1000, () -> {
-            MainView mv = (MainView) App.getStage().getScene().getRoot();
-            RecordingView v = mv.recordingView;
-            int before = v.items.size();
-            v.modeBox.setValue(RecordingView.MODE_AUDIO);
-            v.startRecording();
-            after(3000, () -> {
-                v.stopBtn.fire();
-                waitUntil(() -> !v.isBusyRecording(), 30000, () -> {
-                    var audioFile = v.items.stream()
-                            .filter(f -> f.name().startsWith("audio_") && f.sizeBytes() > 0)
-                            .findFirst().orElse(null);
-                    boolean audioOk = audioFile != null;
-                    System.out.println("[recording-demo] before=" + before + " afterAudio=" + v.items.size()
-                            + " audioOk=" + audioOk
-                            + (audioFile == null ? "" : " audioSize=" + audioFile.sizeBytes()));
-                    v.modeBox.setValue(RecordingView.MODE_SCREEN);
-                    v.startRecording();
+        App.showMain("dashboard");
+        after(700, () -> {
+            try {
+                Meeting m = App.MEETING_SERVICE.startMeeting("独立录制开关与录制管理验收", App.getCurrentMember());
+                App.openMeetingRoom(m, 5);
+                after(2500, () -> {
+                    MeetingRoomView room = (MeetingRoomView) App.getStage().getScene().getRoot();
+                    boolean controlsOk = room.manualModeBox.getItems().size() == 3
+                            && room.manualRecordBtn.getText().equals("开始独立录制")
+                            && room.manualRecordBtn.isVisible();
+                    System.out.println("[recording-demo] controlsOk=" + controlsOk
+                            + " mode=" + room.manualModeBox.getValue());
+                    if (!controlsOk) {
+                        System.err.println("[recording-demo] FAIL controls");
+                        Platform.exit();
+                        return;
+                    }
+                    room.manualModeBox.setValue(MeetingRoomView.MODE_AUDIO);
+                    room.startManualRecording();
                     after(3000, () -> {
-                        v.stopBtn.fire();
-                        waitUntil(() -> !v.isBusyRecording(), 30000, () -> {
-                            var videoFile = v.items.stream()
-                                    .filter(f -> f.name().startsWith("video_screen_") && f.sizeBytes() > 0)
+                        room.manualRecordBtn.fire();
+                        waitUntil(() -> !room.isManualBusy(), 30000, () -> {
+                            var audioFile = App.RECORDING_SERVICE.listAll().stream()
+                                    .filter(f -> f.name().startsWith("audio_") && f.sizeBytes() > 0)
                                     .findFirst().orElse(null);
-                            boolean videoOk = videoFile != null;
-                            boolean countOk = v.items.size() >= before + 2;
-                            snapshot("14_recording_manager");
-                            boolean deleteOk = false;
-                            try {
-                                if (audioFile != null) {
-                                    App.RECORDING_SERVICE.delete(audioFile);
-                                }
-                                if (videoFile != null) {
-                                    App.RECORDING_SERVICE.delete(videoFile);
-                                }
-                                v.reload();
-                                deleteOk = v.items.size() == before;
-                            } catch (RuntimeException ex) {
-                                System.err.println("[recording-demo] delete failed: " + ex.getMessage());
-                            }
-                            boolean ok = audioOk && videoOk && countOk && deleteOk;
-                            System.out.println("[recording-demo] audioOk=" + audioOk + " videoOk=" + videoOk
-                                    + " countOk=" + countOk + " deleteOk=" + deleteOk
-                                    + (videoFile == null ? "" : " videoSize=" + videoFile.sizeBytes())
-                                    + " ok=" + ok);
-                            if (!ok) {
-                                System.err.println("[recording-demo] FAIL");
-                            }
-                            exitAfter(300);
+                            boolean audioOk = audioFile != null;
+                            System.out.println("[recording-demo] afterAudio audioOk=" + audioOk
+                                    + (audioFile == null ? "" : " audioSize=" + audioFile.sizeBytes())
+                                    + " status=" + room.manualStatusLabel.getText());
+                            room.manualModeBox.setValue(MeetingRoomView.MODE_SCREEN);
+                            room.startManualRecording();
+                            after(3000, () -> {
+                                room.manualRecordBtn.fire();
+                                waitUntil(() -> !room.isManualBusy(), 30000, () -> {
+                                    var videoFile = App.RECORDING_SERVICE.listAll().stream()
+                                            .filter(f -> f.name().startsWith("video_screen_") && f.sizeBytes() > 0)
+                                            .findFirst().orElse(null);
+                                    boolean videoOk = videoFile != null;
+                                    System.out.println("[recording-demo] afterVideo videoOk=" + videoOk
+                                            + (videoFile == null ? "" : " videoSize=" + videoFile.sizeBytes())
+                                            + " status=" + room.manualStatusLabel.getText());
+                                    snapshot("14_recording_controls");
+                                    room.endMeeting();
+                                    waitUntil(() -> room.doneOverlay.isVisible(), 180000, () -> {
+                                        App.showMain("recording");
+                                        after(1000, () -> {
+                                            MainView mv = (MainView) App.getStage().getScene().getRoot();
+                                            RecordingView v = mv.recordingView;
+                                            boolean listedAudio = v.items.stream()
+                                                    .anyMatch(f -> f.name().startsWith("audio_") && f.sizeBytes() > 0);
+                                            boolean listedVideo = v.items.stream()
+                                                    .anyMatch(f -> f.name().startsWith("video_screen_") && f.sizeBytes() > 0);
+                                            int before = v.items.size();
+                                            snapshot("14_recording_manager");
+                                            boolean deleteOk = false;
+                                            try {
+                                                if (audioFile != null) {
+                                                    App.RECORDING_SERVICE.delete(audioFile);
+                                                }
+                                                if (videoFile != null) {
+                                                    App.RECORDING_SERVICE.delete(videoFile);
+                                                }
+                                                v.reload();
+                                                long remainAudio = v.items.stream()
+                                                        .filter(f -> audioFile != null && f.name().equals(audioFile.name())).count();
+                                                long remainVideo = v.items.stream()
+                                                        .filter(f -> videoFile != null && f.name().equals(videoFile.name())).count();
+                                                int removed = (audioFile == null ? 0 : 1) + (videoFile == null ? 0 : 1);
+                                                deleteOk = v.items.size() == before - removed && remainAudio == 0 && remainVideo == 0;
+                                            } catch (RuntimeException ex) {
+                                                System.err.println("[recording-demo] delete failed: " + ex.getMessage());
+                                            }
+                                            boolean ok = controlsOk && audioOk && videoOk && listedAudio && listedVideo && deleteOk;
+                                            System.out.println("[recording-demo] controlsOk=" + controlsOk
+                                                    + " audioOk=" + audioOk + " videoOk=" + videoOk
+                                                    + " listedAudio=" + listedAudio + " listedVideo=" + listedVideo
+                                                    + " deleteOk=" + deleteOk + " ok=" + ok);
+                                            if (!ok) {
+                                                System.err.println("[recording-demo] FAIL");
+                                            }
+                                            exitAfter(300);
+                                        });
+                                    });
+                                });
+                            });
                         });
                     });
                 });
-            });
+            } catch (RuntimeException ex) {
+                ex.printStackTrace();
+                Platform.exit();
+            }
         });
     }
 

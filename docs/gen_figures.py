@@ -66,8 +66,8 @@ def fig_architecture():
             ("LoginView\n登录界面", "账号/密码登录"),
             ("RegisterView\n会员注册", "名称/电话/类型/时间"),
             ("MainView\n主工作台", "会议/录制/纪要/会员"),
-            ("MeetingRoomView\n会议室", "摄像头/麦克风/共享/录制"),
-            ("RecordingView\n音视频录制", "独立录制/录制文件管理"),
+            ("MeetingRoomView\n会议室", "摄像头/麦克风/共享/独立录制"),
+            ("RecordingView\n音视频录制", "录制文件管理/播放/删除"),
             ("MemberView\n会员中心", "套餐/模拟支付/订单"),
             ("MinutesView\n会议纪要", "检索/重置/清空/导入"),
         ]),
@@ -170,8 +170,8 @@ def fig_class():
         ["+ doLogin() : void", "+ doRegister() : void"], BLUE)
     cls(0.3, 10.10, 4.9, "MainView", None, ["- contentPane : StackPane", "- recordingView : RecordingView", "- minutesView / memberView"],
         ["+ showPage(String) : void", "+ openStartOverlay() : void", "+ doStartMeeting() : void"], BLUE)
-    cls(0.3, 7.45, 4.9, "MeetingRoomView / RecordingView", None, ["- meeting : Meeting / - modeBox : ComboBox", "- recordFile, screenFile, currentOutput : Path", "- remaining, elapsed : int / - timer : Timeline"],
-        ["+ toggleCamera() / toggleMic() : void", "+ toggleScreenShare() / endMeeting() : void", "+ RecordingView: start/stop/reload()"], BLUE)
+    cls(0.3, 7.45, 4.9, "MeetingRoomView / RecordingView", None, ["- meeting : Meeting / - recording items : ObservableList", "- manualModeBox : ComboBox / - recordFile : Path", "- remaining, elapsed : int / - manualTimer : Timeline"],
+        ["+ toggleCamera() / toggleMic() : void", "+ toggleManualRecording() / endMeeting() : void", "+ RecordingView: reload() / play / delete / openDir"], BLUE)
     cls(0.3, 4.80, 4.9, "MemberView / MinutesView", None, ["- selectedPlan : MembershipPlan", "- items : ObservableList<MeetingMinutes>"],
         ["+ openPayment / doPay / doSearch / doImport", "+ resetQuery() / doClearAll() : void"], BLUE)
     cls(0.3, 2.15, 4.9, "DemoDriver", None, ["（验收脚本，--demo=xxx 驱动真实界面）"],

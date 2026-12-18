@@ -242,31 +242,45 @@
 }
 .meeting-side {
     -fx-background-color: #0F172A;
-    -fx-padding: 18;
+    -fx-padding: 14 18 14 18;
     -fx-min-width: 320; -fx-max-width: 320;
 }
 .side-title { -fx-text-fill: #E2E8F0; -fx-font-size: 13px; -fx-font-weight: bold; }
 .side-key { -fx-text-fill: #64748B; -fx-font-size: 12px; }
 .side-val { -fx-text-fill: #E2E8F0; -fx-font-size: 12px; }
 .side-val-rec { -fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold; }
-.side-box { -fx-background-color: #111C33; -fx-background-radius: 10; -fx-padding: 14; }
+.side-box { -fx-background-color: #111C33; -fx-background-radius: 10; -fx-padding: 12; }
 .share-btn {
     -fx-background-color: #1E293B;
     -fx-text-fill: #E2E8F0;
     -fx-background-radius: 8;
-    -fx-padding: 11 16 11 16;
+    -fx-padding: 9 14 9 14;
     -fx-cursor: hand;
     -fx-max-width: Infinity;
 }
 .share-btn:hover { -fx-background-color: #334155; }
 .share-btn-active { -fx-background-color: #0EA5E9; -fx-text-fill: white; -fx-font-weight: bold; }
+.side-combo {
+    -fx-background-color: #1E293B;
+    -fx-border-color: #334155;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 12px;
+}
+.side-combo .list-cell {
+    -fx-background-color: #1E293B;
+    -fx-text-fill: #E2E8F0;
+    -fx-font-size: 12px;
+}
+.side-combo .arrow { -fx-background-color: #94A3B8; }
+.side-combo:hover { -fx-border-color: #0EA5E9; }
 .end-btn {
     -fx-background-color: #DC2626;
     -fx-text-fill: white;
     -fx-font-weight: bold;
     -fx-font-size: 14px;
     -fx-background-radius: 8;
-    -fx-padding: 12 16 12 16;
+    -fx-padding: 10 16 10 16;
     -fx-cursor: hand;
     -fx-max-width: Infinity;
 }

@@ -6,6 +6,7 @@ import com.smartmeeting.entity.Meeting;
 import com.smartmeeting.entity.MeetingMinutes;
 import com.smartmeeting.service.BusinessException;
 import com.smartmeeting.service.FfmpegService;
+import com.smartmeeting.service.RecordingService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
@@ -13,8 +14,10 @@ import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -33,6 +36,7 @@ import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** 会议室界面：FFmpeg 录制、倒计时、屏幕共享预览、结束会议并生成会议纪要。 */
@@ -41,8 +45,13 @@ public class MeetingRoomView extends StackPane {
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    static final String MODE_SCREEN = "视频录制 · 桌面 + 麦克风";
+    static final String MODE_CAMERA = "视频录制 · 摄像头 + 麦克风";
+    static final String MODE_AUDIO = "音频录制 · 仅麦克风";
+
     private final Meeting meeting;
     private final FfmpegService ffmpeg = App.FFMPEG_SERVICE;
+    private final FfmpegService manualFfmpeg = new FfmpegService();
     private final int totalSeconds;
     private int remaining;
     private int elapsed = 0;
@@ -73,6 +82,11 @@ public class MeetingRoomView extends StackPane {
     final Button micBtn = new Button("关闭麦克风");
     final Button shareBtn = new Button("开始屏幕共享");
     final Button endBtn = new Button("结束会议并生成纪要");
+    final ComboBox<String> manualModeBox = new ComboBox<>();
+    final Button manualRecordBtn = new Button("开始独立录制");
+    final Label manualTimerLabel = new Label("00:00");
+    final Label manualStatusLabel = new Label("独立录制未开启");
+    final Label manualDeviceLabel = new Label();
     final ProgressIndicator progress = new ProgressIndicator();
     final VBox doneOverlay = new VBox();
     final Label doneTitle = new Label("会议已结束");
@@ -88,6 +102,13 @@ public class MeetingRoomView extends StackPane {
     private boolean micOn;
     private boolean switchingCamera = false;
     private boolean switchingMic = false;
+    private boolean manualRecording = false;
+    private boolean manualStopping = false;
+    private int manualElapsedSeconds = 0;
+    private Timeline manualTimer;
+    private Path manualOutput;
+    private String manualKind = "";
+    private volatile String manualLastError = "";
     private final List<Path> recordParts = new ArrayList<>();
     private int recordPartSeq = 0;
     private Path currentRecordPart;
@@ -115,6 +136,16 @@ public class MeetingRoomView extends StackPane {
         buildDoneOverlay();
         UiUtils.setVisible(doneOverlay, false);
         getChildren().addAll(base, doneOverlay);
+
+        sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                stopManualTimer();
+                if (manualRecording && !manualStopping) {
+                    manualFfmpeg.stopRecording();
+                    manualRecording = false;
+                }
+            }
+        });
 
         startRecording();
         startTimer();
@@ -169,7 +200,7 @@ public class MeetingRoomView extends StackPane {
     }
 
     private VBox buildSide() {
-        VBox side = new VBox(12);
+        VBox side = new VBox(10);
         side.getStyleClass().add("meeting-side");
 
         Label infoTitle = UiUtils.label("会议信息", "side-title");
@@ -219,11 +250,38 @@ public class MeetingRoomView extends StackPane {
         VBox recBox = new VBox(10, cameraBtn, micBtn, shareBtn, endBtn, progress, statusLabel, pathLabel);
         recBox.getStyleClass().add("side-box");
 
-        Region sp = new Region();
-        VBox.setVgrow(sp, Priority.ALWAYS);
-        Label tip = UiUtils.label("提示：会议结束后将自动保存 MP4 视频，并调用 Whisper 将语音转写为会议纪要持久化保存。", "side-key");
-        tip.setWrapText(true);
-        side.getChildren().addAll(infoTitle, infoBox, recTitle, recBox, sp, tip);
+        Label manualTitle = UiUtils.label("独立录制", "side-title");
+        manualModeBox.getItems().addAll(MODE_SCREEN, MODE_CAMERA, MODE_AUDIO);
+        manualModeBox.setValue(MODE_SCREEN);
+        manualModeBox.setMaxWidth(Double.MAX_VALUE);
+        manualModeBox.setPrefHeight(32);
+        manualModeBox.getStyleClass().add("side-combo");
+        manualRecordBtn.getStyleClass().add("share-btn");
+        manualRecordBtn.setMaxWidth(Double.MAX_VALUE);
+        manualRecordBtn.setOnAction(e -> toggleManualRecording());
+        manualTimerLabel.setStyle("-fx-text-fill:#38BDF8;-fx-font-size:15px;-fx-font-weight:bold;-fx-font-family:'Consolas','Microsoft YaHei UI';");
+        manualStatusLabel.getStyleClass().add("side-key");
+        manualStatusLabel.setWrapText(true);
+        manualStatusLabel.setMinHeight(16);
+        manualStatusLabel.setPrefWidth(252);
+        manualStatusLabel.setMaxWidth(252);
+        manualDeviceLabel.getStyleClass().add("side-key");
+        manualDeviceLabel.setWrapText(true);
+        String micDev = mic != null ? mic : "未检测到";
+        String camDev = camera != null ? camera : "未检测到";
+        int devCount = (mic != null ? 1 : 0) + (camera != null ? 1 : 0);
+        manualDeviceLabel.setText(devCount == 2 ? "设备就绪：麦克风、摄像头已检测"
+                : devCount == 1 ? (mic != null ? "设备：仅检测到麦克风" : "设备：仅检测到摄像头")
+                : "设备：未检测到麦克风与摄像头");
+        manualDeviceLabel.setTooltip(new Tooltip("音频输入：" + micDev + "\n摄像头：" + camDev));
+        Region msp = new Region();
+        HBox.setHgrow(msp, Priority.ALWAYS);
+        HBox manualHead = new HBox(8, manualTitle, msp, manualTimerLabel);
+        manualHead.setAlignment(Pos.CENTER_LEFT);
+        VBox manualBox = new VBox(6, manualHead, manualModeBox, manualRecordBtn, manualStatusLabel, manualDeviceLabel);
+        manualBox.getStyleClass().add("side-box");
+
+        side.getChildren().addAll(infoTitle, infoBox, recTitle, recBox, manualBox);
         return side;
     }
 
@@ -349,8 +407,12 @@ public class MeetingRoomView extends StackPane {
         if (ending || switchingCamera || switchingMic || camera == null) {
             return;
         }
-        switchingCamera = true;
         final boolean targetOn = !cameraOn;
+        if (targetOn && manualRecording && MODE_CAMERA.equals(manualModeBox.getValue())) {
+            statusLabel.setText("独立录制正在使用摄像头，请先停止独立录制或改用桌面/音频模式");
+            return;
+        }
+        switchingCamera = true;
         cameraBtn.setDisable(true);
         micBtn.setDisable(true);
         shareBtn.setDisable(true);
@@ -464,6 +526,210 @@ public class MeetingRoomView extends StackPane {
         th.start();
     }
 
+    void toggleManualRecording() {
+        if (ending || switchingCamera || switchingMic || manualStopping) {
+            return;
+        }
+        if (manualRecording) {
+            stopManualRecordingInternal(false);
+        } else {
+            startManualRecording();
+        }
+    }
+
+    /** 在会议界面开启独立录制：使用独立 FFmpeg 进程，不影响会议主录制。 */
+    void startManualRecording() {
+        if (ending || switchingCamera || switchingMic || manualStopping) {
+            return;
+        }
+        if (manualRecording) {
+            setManualError("当前已有独立录制任务，请先停止");
+            return;
+        }
+        if (!manualFfmpeg.isAvailable()) {
+            setManualError("未找到 FFmpeg，无法录制：请检查 runtime/ffmpeg/ffmpeg.exe");
+            return;
+        }
+        String mode = manualModeBox.getValue();
+        boolean audioOnly = MODE_AUDIO.equals(mode);
+        boolean useCamera = MODE_CAMERA.equals(mode);
+        boolean useMic = mic != null && micOn;
+        if (audioOnly && (mic == null || !micOn)) {
+            setManualError(mic == null ? "未检测到可用麦克风，无法开始音频录制" : "麦克风已关闭，请先开启麦克风后再开始音频录制");
+            return;
+        }
+        if (useCamera && (camera == null || camera.isBlank())) {
+            setManualError("未检测到可用摄像头，请改用桌面录制");
+            return;
+        }
+        if (useCamera && cameraOn) {
+            setManualError("会议主录制正在使用摄像头，请先关闭摄像头或改用桌面录制");
+            return;
+        }
+        String ts = java.time.LocalDateTime.now().format(TS);
+        String prefix = audioOnly ? "audio_" : (useCamera ? "video_cam_" : "video_screen_");
+        Path out = AppConfig.mediaDir().resolve("recordings").resolve(prefix + ts + (audioOnly ? ".m4a" : ".mp4"));
+        try {
+            manualLastError = "";
+            if (audioOnly) {
+                manualFfmpeg.startAudioRecording(out, mic, this::handleManualLog);
+            } else {
+                manualFfmpeg.startRecording(out, useCamera ? camera : null, useMic ? mic : null, this::handleManualLog, null);
+            }
+            manualRecording = true;
+            manualStopping = false;
+            manualOutput = out;
+            manualKind = audioOnly ? "音频" : "视频";
+            manualElapsedSeconds = 0;
+            manualTimerLabel.setText("00:00");
+            manualModeBox.setDisable(true);
+            manualRecordBtn.setDisable(false);
+            manualRecordBtn.setText("停止独立录制");
+            if (!manualRecordBtn.getStyleClass().contains("share-btn-active")) {
+                manualRecordBtn.getStyleClass().add("share-btn-active");
+            }
+            String suffix = !audioOnly && !useMic ? "（麦克风已关闭，使用静音音轨）" : "";
+            manualStatusLabel.setText("● 正在录制" + manualKind + suffix + "：" + out.getFileName());
+            manualStatusLabel.setStyle("-fx-text-fill:#F87171;-fx-font-weight:bold;");
+            startManualTimer();
+        } catch (Exception e) {
+            resetManualUi();
+            setManualError("启动独立录制失败：" + e.getMessage());
+        }
+    }
+
+    boolean isManualRecording() {
+        return manualRecording;
+    }
+
+    boolean isManualBusy() {
+        return manualRecording || manualStopping;
+    }
+
+    private void stopManualRecordingInternal(boolean silent) {
+        if (!manualRecording || manualStopping) {
+            return;
+        }
+        manualStopping = true;
+        stopManualTimer();
+        final Path out = manualOutput;
+        manualRecordBtn.setDisable(true);
+        manualModeBox.setDisable(true);
+        if (!silent) {
+            manualStatusLabel.setText("正在停止独立录制并保存文件…");
+            manualStatusLabel.setStyle("-fx-text-fill:#FBBF24;-fx-font-weight:bold;");
+        }
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() {
+                manualFfmpeg.stopRecording();
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> {
+            manualRecording = false;
+            manualStopping = false;
+            manualModeBox.setDisable(false);
+            manualRecordBtn.setDisable(false);
+            manualRecordBtn.setText("开始独立录制");
+            manualRecordBtn.getStyleClass().remove("share-btn-active");
+            boolean saved = out != null && Files.isRegularFile(out);
+            long size = 0;
+            if (saved) {
+                try {
+                    size = Files.size(out);
+                } catch (IOException ignored) {
+                }
+                saved = size > 0;
+            }
+            if (!silent) {
+                if (saved) {
+                    manualStatusLabel.setText("已保存：" + out.getFileName() + "（" + RecordingService.formatSize(size) + "）");
+                    manualStatusLabel.setStyle("-fx-text-fill:#4ADE80;");
+                } else {
+                    String detail = manualLastError == null || manualLastError.isBlank() ? "" : "（" + trimManualError(manualLastError) + "）";
+                    manualStatusLabel.setText("录制文件尚未生成或为空，请检查 FFmpeg 环境" + detail);
+                    manualStatusLabel.setStyle("-fx-text-fill:#F87171;");
+                }
+            } else {
+                manualStatusLabel.setText("独立录制已停止并保存");
+                manualStatusLabel.setStyle("-fx-text-fill:#94A3B8;");
+            }
+            manualOutput = null;
+        });
+        task.setOnFailed(e -> {
+            manualRecording = false;
+            manualStopping = false;
+            manualModeBox.setDisable(false);
+            manualRecordBtn.setDisable(false);
+            manualRecordBtn.setText("开始独立录制");
+            manualRecordBtn.getStyleClass().remove("share-btn-active");
+            if (!silent) {
+                Throwable ex = task.getException();
+                setManualError("停止独立录制失败：" + (ex == null ? "未知错误" : ex.getMessage()));
+            }
+            manualOutput = null;
+        });
+        Thread th = new Thread(task, "manual-recording-stop");
+        th.setDaemon(true);
+        th.start();
+    }
+
+    private void resetManualUi() {
+        manualRecording = false;
+        manualStopping = false;
+        stopManualTimer();
+        manualModeBox.setDisable(false);
+        manualRecordBtn.setDisable(false);
+        manualRecordBtn.setText("开始独立录制");
+        manualRecordBtn.getStyleClass().remove("share-btn-active");
+    }
+
+    private void setManualError(String message) {
+        manualStatusLabel.setText(message);
+        manualStatusLabel.setStyle("-fx-text-fill:#F87171;");
+    }
+
+    private void handleManualLog(String line) {
+        if (line == null) {
+            return;
+        }
+        String lower = line.toLowerCase(Locale.ROOT);
+        if (lower.contains("error") || lower.contains("failed") || lower.contains("could not") || lower.contains("no such")) {
+            manualLastError = line;
+            Platform.runLater(() -> {
+                if (manualRecording && !manualStopping) {
+                    manualStatusLabel.setText("录制中（FFmpeg 提示：" + trimManualError(line) + "）");
+                }
+            });
+        }
+    }
+
+    private String trimManualError(String s) {
+        String t = s.replace('\n', ' ').replace('\r', ' ').trim();
+        return t.length() > 60 ? t.substring(0, 60) + "…" : t;
+    }
+
+    private void startManualTimer() {
+        stopManualTimer();
+        manualElapsedSeconds = 0;
+        manualTimer = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            if (manualRecording && !manualStopping) {
+                manualElapsedSeconds++;
+                manualTimerLabel.setText(String.format("%02d:%02d", manualElapsedSeconds / 60, manualElapsedSeconds % 60));
+            }
+        }));
+        manualTimer.setCycleCount(Timeline.INDEFINITE);
+        manualTimer.play();
+    }
+
+    private void stopManualTimer() {
+        if (manualTimer != null) {
+            manualTimer.stop();
+            manualTimer = null;
+        }
+    }
+
     private void startTimer() {
         updateCountdown();
         timer = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
@@ -554,7 +820,7 @@ public class MeetingRoomView extends StackPane {
 
     /** 结束会议：停止录制 -> 拼接摄像头切换分段 -> 保存会议 -> 提取音频 -> Whisper 生成纪要。 */
     void endMeeting() {
-        if (ending || switchingCamera || switchingMic) {
+        if (ending || switchingCamera || switchingMic || manualStopping) {
             return;
         }
         ending = true;
@@ -564,19 +830,26 @@ public class MeetingRoomView extends StackPane {
         if (previewTimeline != null) {
             previewTimeline.stop();
         }
+        stopManualTimer();
         cameraBtn.setDisable(true);
         micBtn.setDisable(true);
         shareBtn.setDisable(true);
         endBtn.setDisable(true);
+        manualModeBox.setDisable(true);
+        manualRecordBtn.setDisable(true);
         UiUtils.setVisible(progress, true);
         statusLabel.setText("正在结束会议、保存录制文件并生成会议纪要，请稍候…");
         final int finalElapsed = Math.max(elapsed, 1);
         final boolean hadScreen = screenSharing || ffmpeg.isScreenRecording();
+        final boolean hadManual = manualRecording;
         screenSharing = false;
 
         Task<Object[]> task = new Task<>() {
             @Override
             protected Object[] call() {
+                if (hadManual) {
+                    manualFfmpeg.stopRecording();
+                }
                 if (hadScreen) {
                     ffmpeg.stopScreenRecording();
                 }
@@ -612,6 +885,15 @@ public class MeetingRoomView extends StackPane {
         };
         task.setOnSucceeded(e -> {
             UiUtils.setVisible(progress, false);
+            if (hadManual) {
+                manualRecording = false;
+                manualStopping = false;
+                manualRecordBtn.setText("开始独立录制");
+                manualRecordBtn.getStyleClass().remove("share-btn-active");
+                manualStatusLabel.setText("独立录制已随会议结束停止并保存");
+                manualStatusLabel.setStyle("-fx-text-fill:#94A3B8;");
+                manualOutput = null;
+            }
             Meeting updated = (Meeting) task.getValue()[0];
             generatedMinutes = (MeetingMinutes) task.getValue()[1];
             String error = (String) task.getValue()[2];
@@ -624,10 +906,19 @@ public class MeetingRoomView extends StackPane {
             Throwable ex = task.getException();
             statusLabel.setText("结束会议失败：" + (ex == null ? "未知错误" : ex.getMessage()));
             ending = false;
+            if (hadManual) {
+                manualRecording = false;
+                manualStopping = false;
+                manualRecordBtn.setText("开始独立录制");
+                manualRecordBtn.getStyleClass().remove("share-btn-active");
+                manualOutput = null;
+            }
             cameraBtn.setDisable(false);
             micBtn.setDisable(false);
             endBtn.setDisable(false);
             shareBtn.setDisable(false);
+            manualModeBox.setDisable(false);
+            manualRecordBtn.setDisable(false);
         });
         Thread th = new Thread(task, "end-meeting");
         th.setDaemon(true);
