@@ -162,7 +162,7 @@ items = [("01", "项目概述与技术选型", "背景、目标、六大模块�
          ("02", "团队分工与进度管理", "角色职责、AON 网络图、甘特图与 Git 里程碑"),
          ("03", "系统设计", "总体架构、类图、用例图、时序图"),
          ("04", "系统演示", "注册登录、会议录制、音视频录制、会员充值、纪要与查询"),
-         ("05", "测试与缺陷修复", "JUnit 16 项、25 条用例、15 场景、BUG-001~005"),
+         ("05", "测试与缺陷修复", "JUnit 16 项、25 条用例与示例、15 场景、BUG-001~005"),
          ("06", "总结与展望", "项目成果、差异说明与改进方向")]
 for i, (n, t, d) in enumerate(items):
     col, row = i % 2, i // 2
@@ -353,9 +353,72 @@ text(s, 0.9, 5.93, 11.6, 0.82, [
 ], spacing=1.2)
 footer(s)
 
-# ---------------------------------------------------------------- 13 AI 辅助与差异
+# ---------------------------------------------------------------- 13 测试用例说明与示例
 s = add_slide()
-header(s, "06  AI & DIFFERENCES", "AI 辅助开发与实现差异说明", 13)
+header(s, "05  TESTING · TEST CASE EXAMPLES", "测试用例说明与示例：从设计方法到可验证结论", 13)
+text(s, 46.8 / 72, 94.5 / 72, 853.2 / 72, 26 / 72,
+     [[("测试用例说明：统一要素 + 四类设计方法", {"bold": True, "color": NAVY, "size": 17})]], size=17)
+rect(s, 46.8 / 72, 124.2 / 72, 853.2 / 72, 52 / 72, RGBColor(0xEF, 0xF6, 0xFF), RGBColor(0xBF, 0xDB, 0xFE))
+text(s, 51.5 / 72, 128.0 / 72, 844 / 72, 45 / 72, [
+    [("▍统一要素：", {"bold": True, "color": BLUE, "size": 11.5}),
+     ("用例编号 → 测试模块 → 测试目标 → 前置条件 → 输入数据 → 操作步骤 → 预期结果 → 实际结果 → 结论", {"color": DARK, "size": 11.5})],
+    [("▍设计方法：", {"bold": True, "color": BLUE, "size": 11.5}),
+     ("等价类划分（合法 / 非法输入） · 边界值（1.5 秒、5 位密码） · 场景法（续费顺延） · 错误推测（% / _ 通配符）", {"color": DARK, "size": 11.5})],
+], size=11.5, spacing=1.25)
+text(s, 46.8 / 72, 185.2 / 72, 560 / 72, 24 / 72,
+     [[("典型测试用例举例（摘自 25 条系统用例）", {"bold": True, "color": NAVY, "size": 16})]], size=16)
+text(s, 612.0 / 72, 187.2 / 72, 288 / 72, 20 / 72,
+     [[("覆盖异常校验 / 业务规则 / 静音防护 / 缺陷回归", {"color": GRAY, "size": 10.5})]], size=10.5, align=PP_ALIGN.RIGHT)
+
+# 测试用例示例表
+tc_cols = [56, 176, 232, 280, 109.2]
+tc_x = [46.8]
+for cw in tc_cols:
+    tc_x.append(tc_x[-1] + cw)
+tc_total = sum(tc_cols)
+tc_head_y, tc_head_h, tc_row_h = 218.0, 28.0, 50.0
+tc_row_y0 = tc_head_y + tc_head_h
+rect(s, 46.8 / 72, tc_head_y / 72, tc_total / 72, tc_head_h / 72, NAVY)
+tc_headers = [("编号", PP_ALIGN.CENTER), ("测试项（设计方法）", PP_ALIGN.LEFT), ("测试数据 / 操作步骤", PP_ALIGN.LEFT), ("预期结果", PP_ALIGN.LEFT), ("实际结论", PP_ALIGN.CENTER)]
+for i, (label, align) in enumerate(tc_headers):
+    text(s, (tc_x[i] + 3.6) / 72, (tc_head_y + 4.5) / 72, (tc_cols[i] - 7.2) / 72, 20 / 72,
+         [[(label, {"bold": True, "color": WHITE, "size": 11.5})]], size=11.5, align=align)
+tc_rows = [
+    ("TC-02", "注册表单校验（等价类/边界值）", "空名称 / 非法手机号 / 5 位密码 / 两次密码不一致，分别提交注册", "拦截全部 4 类非法输入并提示具体原因，不写入 member 表", [("通过", GREEN, True)]),
+    ("TC-07", "会员充值与到期顺延（场景法）", "有效期内会员充值季度套餐：原到期日顺延 90 天，而非从当前时间重算", "原到期时间加 90 天至 2027-07-22，并生成“已支付”订单", [("通过", GREEN, True)]),
+    ("TC-18", "静音 / 过短录音防护（边界值）", "输入数字静音 WAV，或时长不足 1.5 秒的 WAV 请求生成纪要", "识别为无效录音并提示；不调用 Whisper、不写入 minutes 表", [("首轮失败", RED, True), ("回归通过", GREEN, True)]),
+    ("TC-21", "LIKE 通配符查询（错误推测）", "关键字分别输入 % 和 _ 执行纪要模糊检索，验证 SQL LIKE 转义", "仅匹配正文真正含有 % 或 _ 的纪要，不因通配符返回全部记录", [("首轮失败", RED, True), ("回归通过", GREEN, True)]),
+]
+for ri, (cid, item, steps, expected, results) in enumerate(tc_rows):
+    y = tc_row_y0 + ri * tc_row_h
+    rect(s, 46.8 / 72, y / 72, tc_total / 72, tc_row_h / 72, WHITE if ri % 2 == 0 else LIGHT, RGBColor(0xE2, 0xE8, 0xF0))
+    ty, th = (y + 5.0) / 72, (tc_row_h - 8.0) / 72
+    text(s, (tc_x[0] + 3.6) / 72, ty, (tc_cols[0] - 7.2) / 72, th,
+         [[(cid, {"bold": True, "color": BLUE, "size": 10.5})]], size=10.5, align=PP_ALIGN.CENTER, spacing=1.18)
+    text(s, (tc_x[1] + 3.6) / 72, ty, (tc_cols[1] - 7.2) / 72, th,
+         [[(item, {"bold": True, "color": NAVY, "size": 10.5})]], size=10.5, spacing=1.18)
+    text(s, (tc_x[2] + 3.6) / 72, ty, (tc_cols[2] - 7.2) / 72, th,
+         [[(steps, {"color": DARK, "size": 10.5})]], size=10.5, spacing=1.18)
+    text(s, (tc_x[3] + 3.6) / 72, ty, (tc_cols[3] - 7.2) / 72, th,
+         [[(expected, {"color": DARK, "size": 10.5})]], size=10.5, spacing=1.18)
+    text(s, (tc_x[4] + 3.6) / 72, ty, (tc_cols[4] - 7.2) / 72, th,
+         [[(txt, {"bold": b, "color": col, "size": 10.0})] for txt, col, b in results], size=10.0, align=PP_ALIGN.CENTER, spacing=1.18)
+tc_note_y = tc_row_y0 + 4 * tc_row_h + 14
+rect(s, 46.8 / 72, tc_note_y / 72, tc_total / 72, 38 / 72, LIGHT, RGBColor(0xE2, 0xE8, 0xF0))
+text(s, 51.5 / 72, (tc_note_y + 4.0) / 72, 844 / 72, 30 / 72, [
+    [("判定口径：", {"bold": True, "color": NAVY, "size": 11}),
+     ("通过 = 实际与预期一致；首轮失败 = 差异可复现并登记缺陷（TC-18 → BUG-002，TC-21 → BUG-001），修复后回归通过。", {"color": DARK, "size": 11})],
+], size=11, spacing=1.2)
+s.notes_slide.notes_text_frame.text = (
+    "这页说明测试用例的写法与示例。每条用例统一包含编号、模块、目标、前置条件、输入数据、操作步骤、预期结果、实际结果和结论，"
+    "并综合使用等价类、边界值、场景法和错误推测进行设计。示例覆盖注册表单校验、会员充值与到期顺延、静音录音防护以及 LIKE 通配符查询。"
+    "其中 TC-18 和 TC-21 首轮失败并分别登记为 BUG-002、BUG-001，修复后均回归通过。"
+)
+footer(s)
+
+# ---------------------------------------------------------------- 14 AI 辅助与差异
+s = add_slide()
+header(s, "06  AI & DIFFERENCES", "AI 辅助开发与实现差异说明", 14)
 text(s, 0.65, 1.35, 6.1, 0.4, "AI 辅助：提示词 → 结果 → 本地验证", size=17, color=NAVY, bold=True)
 bullets(s, 0.55, 1.85, 6.25, 4.9, [
     ("需求与架构：", "AI 给出分层包结构、Maven 依赖、四表 schema 与六大模块实现方案，小组按计划拆分落地"),
@@ -379,7 +442,7 @@ for k, v in diffs:
     yy += 0.95
 footer(s)
 
-# ---------------------------------------------------------------- 14 总结
+# ---------------------------------------------------------------- 15 总结
 s = add_slide()
 rect(s, 0, 0, SW, SH, NAVY)
 rect(s, 0, 0, SW, 0.08, SKY)
