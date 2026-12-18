@@ -90,6 +90,7 @@ public final class DemoDriver {
             case "meeting" -> runMeetingDemo();
             case "camera_toggle" -> runCameraToggleDemo();
             case "mic_toggle" -> runMicToggleDemo();
+            case "recording_manager" -> runRecordingManagerDemo();
             case "minutes_import" -> {
                 loginDemo();
                 App.showMain("minutes");
@@ -342,6 +343,65 @@ public final class DemoDriver {
                 ex.printStackTrace();
                 Platform.exit();
             }
+        });
+    }
+
+    private static void runRecordingManagerDemo() {
+        loginDemo();
+        App.showMain("recording");
+        after(1000, () -> {
+            MainView mv = (MainView) App.getStage().getScene().getRoot();
+            RecordingView v = mv.recordingView;
+            int before = v.items.size();
+            v.modeBox.setValue(RecordingView.MODE_AUDIO);
+            v.startRecording();
+            after(3000, () -> {
+                v.stopBtn.fire();
+                waitUntil(() -> !v.isBusyRecording(), 30000, () -> {
+                    var audioFile = v.items.stream()
+                            .filter(f -> f.name().startsWith("audio_") && f.sizeBytes() > 0)
+                            .findFirst().orElse(null);
+                    boolean audioOk = audioFile != null;
+                    System.out.println("[recording-demo] before=" + before + " afterAudio=" + v.items.size()
+                            + " audioOk=" + audioOk
+                            + (audioFile == null ? "" : " audioSize=" + audioFile.sizeBytes()));
+                    v.modeBox.setValue(RecordingView.MODE_SCREEN);
+                    v.startRecording();
+                    after(3000, () -> {
+                        v.stopBtn.fire();
+                        waitUntil(() -> !v.isBusyRecording(), 30000, () -> {
+                            var videoFile = v.items.stream()
+                                    .filter(f -> f.name().startsWith("video_screen_") && f.sizeBytes() > 0)
+                                    .findFirst().orElse(null);
+                            boolean videoOk = videoFile != null;
+                            boolean countOk = v.items.size() >= before + 2;
+                            snapshot("14_recording_manager");
+                            boolean deleteOk = false;
+                            try {
+                                if (audioFile != null) {
+                                    App.RECORDING_SERVICE.delete(audioFile);
+                                }
+                                if (videoFile != null) {
+                                    App.RECORDING_SERVICE.delete(videoFile);
+                                }
+                                v.reload();
+                                deleteOk = v.items.size() == before;
+                            } catch (RuntimeException ex) {
+                                System.err.println("[recording-demo] delete failed: " + ex.getMessage());
+                            }
+                            boolean ok = audioOk && videoOk && countOk && deleteOk;
+                            System.out.println("[recording-demo] audioOk=" + audioOk + " videoOk=" + videoOk
+                                    + " countOk=" + countOk + " deleteOk=" + deleteOk
+                                    + (videoFile == null ? "" : " videoSize=" + videoFile.sizeBytes())
+                                    + " ok=" + ok);
+                            if (!ok) {
+                                System.err.println("[recording-demo] FAIL");
+                            }
+                            exitAfter(300);
+                        });
+                    });
+                });
+            });
         });
     }
 

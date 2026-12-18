@@ -30,7 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 登录后的主界面：会议中心 / 会议纪要 / 会员中心。 */
+/** 登录后的主界面：会议中心 / 音视频录制 / 会议纪要 / 会员中心。 */
 public class MainView extends StackPane {
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -41,6 +41,7 @@ public class MainView extends StackPane {
     final Label userLabel = new Label();
     final Button rechargeBtn = new Button("会员充值");
     final Button logoutBtn = new Button("退出登录");
+    final RecordingView recordingView = new RecordingView();
     final MinutesView minutesView = new MinutesView();
     final MemberView memberView = new MemberView();
     final ObservableList<Meeting> meetings = FXCollections.observableArrayList();
@@ -118,13 +119,14 @@ public class MainView extends StackPane {
         side.getStyleClass().add("sidebar");
         Label cap1 = UiUtils.label("工作空间", "sidebar-caption");
         Button b1 = navButton("会议中心", "dashboard");
-        Button b2 = navButton("会议纪要", "minutes");
-        Button b3 = navButton("会员中心", "member");
+        Button b2 = navButton("音视频录制", "recording");
+        Button b3 = navButton("会议纪要", "minutes");
+        Button b4 = navButton("会员中心", "member");
         Region sp = new Region();
         VBox.setVgrow(sp, Priority.ALWAYS);
         Label cap2 = UiUtils.label("AI 驱动 · 声文同步", "sidebar-caption");
         Label ver = UiUtils.label("v1.0.0  ·  2024级实训项目", "sidebar-caption");
-        side.getChildren().addAll(cap1, b1, b2, b3, sp, cap2, ver);
+        side.getChildren().addAll(cap1, b1, b2, b3, b4, sp, cap2, ver);
         return side;
     }
 
@@ -138,6 +140,9 @@ public class MainView extends StackPane {
     }
 
     public void showPage(String key) {
+        if (!key.equals(currentPage) && "recording".equals(currentPage)) {
+            recordingView.onLeavePage();
+        }
         currentPage = key;
         navButtons.forEach((k, b) -> {
             b.getStyleClass().remove("nav-btn-active");
@@ -147,6 +152,10 @@ public class MainView extends StackPane {
         });
         refreshHeader();
         switch (key) {
+            case "recording" -> {
+                recordingView.onShow();
+                contentPane.getChildren().setAll(recordingView);
+            }
             case "minutes" -> {
                 minutesView.reload();
                 contentPane.getChildren().setAll(minutesView);

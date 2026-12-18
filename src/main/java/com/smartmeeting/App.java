@@ -8,6 +8,7 @@ import com.smartmeeting.service.FfmpegService;
 import com.smartmeeting.service.MeetingService;
 import com.smartmeeting.service.MemberService;
 import com.smartmeeting.service.MinutesService;
+import com.smartmeeting.service.RecordingService;
 import com.smartmeeting.ui.DemoDriver;
 import com.smartmeeting.ui.LoginView;
 import com.smartmeeting.ui.MainView;
@@ -26,6 +27,7 @@ public class App extends Application {
     public static final MemberService MEMBER_SERVICE = new MemberService();
     public static final MeetingService MEETING_SERVICE = new MeetingService();
     public static final MinutesService MINUTES_SERVICE = new MinutesService();
+    public static final RecordingService RECORDING_SERVICE = new RecordingService();
     public static final FfmpegService FFMPEG_SERVICE = new FfmpegService();
 
     /** 会议结束后跳转纪要页时需要选中的纪要ID。 */

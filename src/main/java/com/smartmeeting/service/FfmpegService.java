@@ -86,13 +86,31 @@ public class FfmpegService {
         return null;
     }
 
-    /**
-     * 开始会议录制：摄像头开启时使用 DirectShow 摄像头 + 麦克风；摄像头关闭或缺失时使用桌面采集 + 音频。
+    /** 开始会议录制：摄像头开启时使用 DirectShow 摄像头 + 麦克风；摄像头关闭或缺失时使用桌面采集 + 音频。
      * 输出统一归一化为 1280x720 / 15fps，便于摄像头开关切换后的分段视频无损拼接。
      * frameSink 非空且使用摄像头时，同时从 stdout 输出 MJPEG 帧供 JavaFX 实时预览。
      */
     public synchronized void startRecording(Path outFile, String camera, String mic, Consumer<String> logSink) throws IOException {
         startRecording(outFile, camera, mic, logSink, null);
+    }
+
+    /** 独立音频录制：麦克风（或静音源）→ AAC m4a，供录制管理页使用。 */
+    public synchronized void startAudioRecording(Path outFile, String mic, Consumer<String> logSink) throws IOException {
+        if (recordProcess != null && recordProcess.isAlive()) {
+            return;
+        }
+        Files.createDirectories(outFile.getParent());
+        List<String> cmd = new ArrayList<>();
+        cmd.add(ffmpeg.toString());
+        cmd.addAll(List.of("-y", "-hide_banner", "-loglevel", "warning"));
+        if (mic != null && !mic.isBlank()) {
+            cmd.addAll(List.of("-f", "dshow", "-rtbufsize", "64M", "-i", "audio=" + mic));
+        } else {
+            cmd.addAll(List.of("-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"));
+        }
+        cmd.addAll(List.of("-vn", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", outFile.toString()));
+        recordLog.setLength(0);
+        recordProcess = startProcess(cmd, "audio-record", logSink, null);
     }
 
     public synchronized void startRecording(Path outFile, String camera, String mic, Consumer<String> logSink,

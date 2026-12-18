@@ -70,6 +70,21 @@
     -fx-cursor: hand;
 }
 .danger-btn:hover { -fx-background-color: #B91C1C; }
+.mini-btn {
+    -fx-background-color: white;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #334155;
+    -fx-padding: 4 10 4 10;
+    -fx-font-size: 11.5px;
+    -fx-cursor: hand;
+}
+.mini-btn:hover { -fx-border-color: #2563EB; -fx-text-fill: #2563EB; }
+.mini-danger { -fx-text-fill: #DC2626; }
+.mini-danger:hover { -fx-border-color: #DC2626; -fx-text-fill: #B91C1C; }
+.record-timer { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0F172A; }
+.record-status { -fx-text-fill: #64748B; -fx-font-size: 12.5px; }
 .link { -fx-text-fill: #2563EB; -fx-border-color: transparent; -fx-cursor: hand; }
 .msg-error { -fx-text-fill: #DC2626; -fx-font-size: 12px; }
 .msg-success { -fx-text-fill: #16A34A; -fx-font-size: 12px; }
