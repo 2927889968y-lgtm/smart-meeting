@@ -69,7 +69,7 @@ public class MeetingRoomView extends StackPane {
     final Label previewHint2 = new Label("点击右侧“开始屏幕共享”，可实时预览并录制当前桌面");
     final Label shareBadge = new Label("● 屏幕共享中 · FFmpeg 正在录制桌面");
     final Label cameraBadge = new Label("● 摄像头实时预览");
-    final Button cameraBtn = new Button("关闭摄像头");
+    final Button cameraBtn = new Button("开启摄像头");
     final Button shareBtn = new Button("开始屏幕共享");
     final Button endBtn = new Button("结束会议并生成纪要");
     final ProgressIndicator progress = new ProgressIndicator();
@@ -98,7 +98,7 @@ public class MeetingRoomView extends StackPane {
 
         devices = ffmpeg.detectDevices();
         camera = devices.defaultCamera();
-        cameraOn = camera != null;
+        cameraOn = false; // 默认关闭摄像头，使用桌面采集 + 麦克风录制，由用户手动开启
         mic = devices.defaultMic();
         String ts = java.time.LocalDateTime.now().format(TS);
         recordFile = AppConfig.mediaDir().resolve("recordings").resolve("meeting_" + meeting.getId() + "_" + ts + ".mp4");

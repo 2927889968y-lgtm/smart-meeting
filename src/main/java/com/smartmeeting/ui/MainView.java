@@ -344,7 +344,7 @@ public class MainView extends StackPane {
         card.setPrefWidth(480);
         card.setMaxWidth(480);
         Label t = UiUtils.label("发起新会议", "form-title");
-        Label tip = UiUtils.label("会议开始后将调用 FFmpeg 进行摄像头 + 麦克风录制，会议中可开启屏幕共享，结束后自动保存视频并由 Whisper 生成会议纪要。", "muted");
+        Label tip = UiUtils.label("会议开始后默认使用桌面采集 + 麦克风录制（摄像头默认关闭，会议中可手动开启），支持屏幕共享，结束后自动保存视频并由 Whisper 生成会议纪要。", "muted");
         tip.setWrapText(true);
         Label c1 = UiUtils.label("会议主题", "caption");
         topicField.getStyleClass().add("input");

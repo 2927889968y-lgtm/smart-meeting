@@ -236,36 +236,40 @@ public final class DemoDriver {
                 App.openMeetingRoom(m, 5);
                 after(3500, () -> {
                     MeetingRoomView room = (MeetingRoomView) App.getStage().getScene().getRoot();
-                    boolean previewOk = room.previewImage.getImage() != null && room.cameraBadge.isVisible();
+                    boolean defaultOffOk = room.cameraBtn.getText().equals("开启摄像头")
+                            && !room.cameraBadge.isVisible()
+                            && room.videoSourceLabel.getText().contains("摄像头已关闭");
                     System.out.println("[camera-demo] initial btn=" + room.cameraBtn.getText()
-                            + " preview=" + previewOk + " badge=" + room.cameraBadge.isVisible());
-                    if (room.cameraBtn.isDisabled() || !room.cameraBtn.getText().equals("关闭摄像头")) {
-                        System.err.println("[camera-demo] FAIL initial");
+                            + " badge=" + room.cameraBadge.isVisible()
+                            + " src=" + room.videoSourceLabel.getText() + " defaultOff=" + defaultOffOk);
+                    if (room.cameraBtn.isDisabled() || !defaultOffOk) {
+                        System.err.println("[camera-demo] FAIL initial default off");
                         Platform.exit();
                         return;
                     }
                     room.toggleCamera();
-                    after(3000, () -> {
-                        boolean offOk = room.cameraBtn.getText().equals("开启摄像头")
-                                && !room.cameraBadge.isVisible()
-                                && room.videoSourceLabel.getText().contains("摄像头已关闭");
-                        System.out.println("[camera-demo] after off btn=" + room.cameraBtn.getText()
+                    after(3500, () -> {
+                        boolean onOk = room.cameraBtn.getText().equals("关闭摄像头")
+                                && room.cameraBadge.isVisible()
+                                && room.previewImage.getImage() != null;
+                        System.out.println("[camera-demo] after on btn=" + room.cameraBtn.getText()
                                 + " badge=" + room.cameraBadge.isVisible()
-                                + " src=" + room.videoSourceLabel.getText());
-                        if (!offOk) {
-                            System.err.println("[camera-demo] FAIL off");
+                                + " preview=" + (room.previewImage.getImage() != null) + " ok=" + onOk);
+                        if (!onOk) {
+                            System.err.println("[camera-demo] FAIL on");
                             Platform.exit();
                             return;
                         }
                         room.toggleCamera();
-                        after(3500, () -> {
-                            boolean onOk = room.cameraBtn.getText().equals("关闭摄像头")
-                                    && room.cameraBadge.isVisible()
-                                    && room.previewImage.getImage() != null;
-                            System.out.println("[camera-demo] after on btn=" + room.cameraBtn.getText()
-                                    + " preview=" + (room.previewImage.getImage() != null) + " ok=" + onOk);
-                            if (!onOk) {
-                                System.err.println("[camera-demo] FAIL on");
+                        after(3000, () -> {
+                            boolean offOk = room.cameraBtn.getText().equals("开启摄像头")
+                                    && !room.cameraBadge.isVisible()
+                                    && room.videoSourceLabel.getText().contains("摄像头已关闭");
+                            System.out.println("[camera-demo] after off btn=" + room.cameraBtn.getText()
+                                    + " badge=" + room.cameraBadge.isVisible()
+                                    + " src=" + room.videoSourceLabel.getText() + " ok=" + offOk);
+                            if (!offOk) {
+                                System.err.println("[camera-demo] FAIL off");
                                 Platform.exit();
                                 return;
                             }
