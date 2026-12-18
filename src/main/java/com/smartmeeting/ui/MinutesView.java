@@ -75,9 +75,13 @@ public class MinutesView extends StackPane {
         searchBtn.setOnAction(e -> doSearch());
         clearBtn.getStyleClass().add("ghost-btn");
         clearBtn.setOnAction(e -> {
+            // BUG-005：清空必须显式复位搜索框、提示、选中项和右侧纪要正文，不能只依赖 reload() 刷新列表
             searchField.clear();
             msgLabel.setText("");
+            table.getSelectionModel().clearSelection();
+            showDetail(null);
             reload();
+            table.scrollTo(0);
         });
         importBtn.getStyleClass().add("ghost-btn");
         importBtn.setOnAction(e -> openImportOverlay());

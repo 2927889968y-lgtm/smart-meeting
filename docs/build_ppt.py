@@ -162,7 +162,7 @@ items = [("01", "项目概述与技术选型", "背景、目标、六大模块�
          ("02", "团队分工与进度管理", "角色职责、AON 网络图与甘特图"),
          ("03", "系统设计", "总体架构、类图、用例图、时序图"),
          ("04", "系统演示", "注册登录、会议录制、会员充值、纪要生成与查询"),
-         ("05", "测试与缺陷修复", "JUnit 16 项、25 条用例、BUG-001~004"),
+         ("05", "测试与缺陷修复", "JUnit 16 项、25 条用例、BUG-001~005"),
          ("06", "总结与展望", "项目成果、差异说明与改进方向")]
 for i, (n, t, d) in enumerate(items):
     col, row = i % 2, i // 2
@@ -203,7 +203,7 @@ s = add_slide()
 header(s, "02  TEAM & SCHEDULE", "团队分工：组长统筹 · 研发攻坚 · 测试闭环", 4)
 roles = [
     ("A 组长", "姚世雄", ["需求分析与项目计划", "网络图 / 甘特图 / 架构与 UML 设计", "会员、查询模块与主界面编码", "Git 版本管理与 GitHub 公开托管"], BLUE),
-    ("B 研发工程师", "闫泽韬", ["JDK、Maven、MySQL、FFmpeg、Whisper、Git 环境搭建", "数据库设计与 DAO 层", "会议录制、摄像头开关/实时预览、屏幕共享、Whisper 封装", "BUG-001~004 定位与修复"], GREEN),
+    ("B 研发工程师", "闫泽韬", ["JDK、Maven、MySQL、FFmpeg、Whisper、Git 环境搭建", "数据库设计与 DAO 层", "会议录制、摄像头开关/实时预览、屏幕共享、Whisper 封装", "BUG-001~005 定位与修复"], GREEN),
     ("C 测试工程师", "向标", ["测试策略与 25 条用例设计", "JUnit 16 项自动化测试执行", "界面验收与缺陷登记跟踪", "两轮回归复测与测试日志汇总"], AMBER),
 ]
 for i, (r, name, items, c) in enumerate(roles):
@@ -286,18 +286,19 @@ pic(s, os.path.join(SHOT, "08_minutes_imported.png"), 0.45, 1.3, w=6.05)
 pic(s, os.path.join(SHOT, "09_minutes_search.png"), 6.65, 1.3, w=6.05)
 text(s, 0.55, 5.12, 6.0, 0.4, "导入样例录音 → 转写生成 198 字简体纪要 → 入库 minutes 表并落盘 TXT", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
 text(s, 6.75, 5.12, 5.9, 0.4, "关键字“会员”命中 2 条纪要，按生成时间倒序展示；无结果时友好提示", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
-rect(s, 0.65, 5.75, 12.05, 0.95, LIGHT)
-text(s, 0.9, 5.87, 11.6, 0.75, [
+rect(s, 0.65, 5.68, 12.05, 1.18, LIGHT)
+text(s, 0.9, 5.77, 11.6, 1.02, [
     [("处理管线：", {"bold": True, "color": NAVY, "size": 13}), ("MP4 → 16kHz 单声道 WAV → 时长 ≥1.5s & PCM 峰值 ≥200 校验 → whisper-cli（small-q5_1 模型）→ OpenCC 繁转简 → 领域热词纠错 → 中文标点整理", {"size": 12.5})],
     [("查询安全：", {"bold": True, "color": NAVY, "size": 13}), ("LIKE 参数对 \\、%、_ 转义，输入 % 不再返回全部纪要（BUG-001 修复）", {"size": 12.5})],
-], spacing=1.25)
+    [("清空复位：", {"bold": True, "color": NAVY, "size": 13}), ("点击“清空”同步清除搜索框、提示、表格选中项与右侧纪要正文，并恢复全部纪要列表（BUG-005 修复）", {"size": 12.5})],
+], spacing=1.12)
 footer(s)
 
 # ---------------------------------------------------------------- 11 测试与修复
 s = add_slide()
 header(s, "05  TESTING", "测试与缺陷修复：从 15/16 到 16/16", 11)
 # KPI 卡
-kpis = [("16", "JUnit 自动化用例", BLUE), ("25", "系统测试用例", GREEN), ("4", "发现并修复缺陷", AMBER), ("0", "遗留阻塞问题", SKY)]
+kpis = [("16", "JUnit 自动化用例", BLUE), ("25", "系统测试用例", GREEN), ("5", "发现并修复缺陷", AMBER), ("0", "遗留阻塞问题", SKY)]
 for i, (n, t, c) in enumerate(kpis):
     x = 0.65 + i * 3.05
     rect(s, x, 1.4, 2.8, 1.2, WHITE, RGBColor(0xE2, 0xE8, 0xF0))
@@ -311,29 +312,30 @@ rows = [
     ("BUG-002", "静音录音产生幻觉纪要", "WAV 按 RIFF 块解析 data 块，时长 / 峰值检测 + 幻觉过滤", "正确提示"),
     ("BUG-003", "中文模型路径崩溃 0xC0000409", "切换工作目录，模型改用相对路径", "转写正常"),
     ("BUG-004", "会议视频仅约 0.5 秒", "移除 -shortest，stdin 发送 q 收尾", "6 秒视频正常"),
+    ("BUG-005", "纪要“清空”未彻底复位", "清空时同步清除搜索框、提示、表格选中项与右侧正文并恢复全量列表", "回归通过"),
 ]
 tw = [1.35, 3.35, 5.55, 1.6]
-x0, y0 = 0.65, 2.85
-rect(s, x0, y0, sum(tw), 0.42, NAVY)
+x0, y0 = 0.65, 2.78
+rect(s, x0, y0, sum(tw), 0.38, NAVY)
 cx = x0
 for i, h in enumerate(rows[0]):
-    text(s, cx + 0.05, y0 + 0.07, tw[i], 0.3, h, size=12, color=WHITE, bold=True, align=PP_ALIGN.CENTER if i in (0, 3) else PP_ALIGN.LEFT)
+    text(s, cx + 0.05, y0 + 0.06, tw[i], 0.28, h, size=12, color=WHITE, bold=True, align=PP_ALIGN.CENTER if i in (0, 3) else PP_ALIGN.LEFT)
     cx += tw[i]
 for ri, row in enumerate(rows[1:]):
-    y = y0 + 0.42 + ri * 0.56
-    rect(s, x0, y, sum(tw), 0.56, WHITE if ri % 2 == 0 else LIGHT, RGBColor(0xE2, 0xE8, 0xF0))
+    y = y0 + 0.38 + ri * 0.5
+    rect(s, x0, y, sum(tw), 0.5, WHITE if ri % 2 == 0 else LIGHT, RGBColor(0xE2, 0xE8, 0xF0))
     cx = x0
     for i, v in enumerate(row):
         col = RED if i == 0 else (GREEN if i == 3 else DARK)
-        text(s, cx + 0.05, y + 0.1, tw[i] - 0.08, 0.42, v, size=11 if i != 2 else 10.5, color=col, bold=(i in (0, 3)),
+        text(s, cx + 0.05, y + 0.08, tw[i] - 0.08, 0.38, v, size=10.5 if i != 2 else 10, color=col, bold=(i in (0, 3)),
              align=PP_ALIGN.CENTER if i in (0, 3) else PP_ALIGN.LEFT)
         cx += tw[i]
 # 底部：测试结论
-rect(s, 0.65, 5.95, 12.05, 0.95, LIGHT)
-text(s, 0.9, 6.05, 11.6, 0.78, [
+rect(s, 0.65, 5.82, 12.05, 1.0, LIGHT)
+text(s, 0.9, 5.93, 11.6, 0.82, [
     [("第一轮：", {"bold": True, "color": NAVY, "size": 13}), ("Tests run: 16, Failures: 1 —— 通配符用例失败，界面验收发现 3 个缺陷", {"size": 12.5})],
-    [("最终回归：", {"bold": True, "color": GREEN, "size": 13}), ("Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 → BUILD SUCCESS；12 个界面验收场景全部通过", {"size": 12.5})],
-], spacing=1.25)
+    [("最终回归：", {"bold": True, "color": GREEN, "size": 13}), ("Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 → BUILD SUCCESS；13 个界面验收场景全部通过（新增 BUG-005 清空回归）", {"size": 12.5})],
+], spacing=1.2)
 footer(s)
 
 # ---------------------------------------------------------------- 12 AI 辅助与差异
@@ -343,7 +345,7 @@ text(s, 0.65, 1.35, 6.1, 0.4, "AI 辅助：提示词 → 结果 → 本地验证
 bullets(s, 0.55, 1.85, 6.25, 4.9, [
     ("需求与架构：", "AI 给出分层包结构、Maven 依赖、四表 schema 与六大模块实现方案，小组按计划拆分落地"),
     ("环境搭建：", "FFmpeg 从 imageio-ffmpeg wheel 提取；模型经 hf-mirror.com 下载；版本管理由 SlikSVN 切换 Git 并迁移历史至 GitHub 公开仓库"),
-    ("排错修复：", "AI 协助定位 LIKE 通配符、静音幻觉、中文模型路径、-shortest 四个缺陷，全部在本机复现并回归验证"),
+    ("排错修复：", "AI 协助定位 LIKE 通配符、静音幻觉、中文模型路径、-shortest、纪要清空未彻底复位五个缺陷，全部在本机复现并回归验证"),
     ("文档交付：", "AI 辅助生成 6 张设计图、报告/会议记录排版；所有截图、测试日志、数据库与 Git 提交日志均为本地真实执行结果"),
 ], size=12.5, gap=9)
 text(s, 7.1, 1.35, 5.7, 0.4, "与任务书 / 示例要求的差异", size=17, color=NAVY, bold=True)
@@ -369,7 +371,7 @@ rect(s, 0, 0, SW, 0.08, SKY)
 text(s, 0.9, 0.75, 11.6, 0.8, "项目总结与展望", size=36, color=WHITE, bold=True)
 rect(s, 0.93, 1.68, 1.4, 0.06, SKY)
 cols = [
-    ("项目成果", ["六大模块全部实现并通过真实验收", "16 项 JUnit 测试 + 25 条系统用例", "4 个缺陷修复并回归 16/16", "Git 提交历史 + GitHub 三人协作 + 6 张设计图"], GREEN),
+    ("项目成果", ["六大模块全部实现并通过真实验收", "16 项 JUnit 测试 + 25 条系统用例", "5 个缺陷修复并回归 16/16", "Git 提交历史 + GitHub 三人协作 + 6 张设计图"], GREEN),
     ("亮点", ["FFmpeg 摄像头开关 + 实时预览 + 分段拼接", "FFmpeg 实机音视频与屏幕共享录制", "whisper.cpp 本地离线转写 + 热词纠错", "WAV 静音检测 + 分层架构与单元测试"], SKY),
     ("不足与展望", ["本机麦克风静音，依赖导入录音验证", "未接云支付与云端大模型", "单机屏幕共享，未支持多端实时", "后续：接口抽象、WebRTC、音量显示"], AMBER),
 ]
