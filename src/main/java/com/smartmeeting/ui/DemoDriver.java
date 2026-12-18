@@ -139,29 +139,29 @@ public final class DemoDriver {
                 App.showMain("minutes");
                 after(800, () -> {
                     MinutesView v = ((MainView) App.getStage().getScene().getRoot()).minutesView;
-                    v.searchField.setText("会员");
-                    v.doSearch();
-                    after(700, () -> {
-                        boolean hadDetail = !v.detailArea.getText().isBlank();
-                        int searchCount = v.table.getItems().size();
-                        v.clearBtn.fire();
-                        after(500, () -> {
-                            boolean fieldEmpty = v.searchField.getText().isEmpty();
-                            boolean detailEmpty = v.detailArea.getText().isEmpty()
-                                    && v.detailTitle.getText().equals("请选择一条会议纪要")
-                                    && v.detailMeta.getText().isEmpty();
-                            boolean selectionCleared = v.table.getSelectionModel().getSelectedItem() == null;
-                            boolean listRestored = v.table.getItems().size() > searchCount;
-                            boolean ok = hadDetail && fieldEmpty && detailEmpty && selectionCleared && listRestored;
-                            System.out.println("[minutes-clear] hadDetail=" + hadDetail + " searchCount=" + searchCount
-                                    + " allCount=" + v.table.getItems().size() + " fieldEmpty=" + fieldEmpty
-                                    + " detailEmpty=" + detailEmpty + " selectionCleared=" + selectionCleared
-                                    + " listRestored=" + listRestored + " ok=" + ok);
-                            if (ok) {
-                                snapshot("12_minutes_clear");
-                            }
-                            exitAfter(300);
-                        });
+                    int before = App.MINUTES_SERVICE.listAll().size();
+                    long txtBefore = countMinutesTxt();
+                    v.doClearAll();
+                    after(500, () -> {
+                        int afterCount = App.MINUTES_SERVICE.listAll().size();
+                        long txtAfter = countMinutesTxt();
+                        boolean listEmpty = v.table.getItems().isEmpty();
+                        boolean detailEmpty = v.detailArea.getText().isEmpty()
+                                && v.detailTitle.getText().equals("请选择一条会议纪要")
+                                && v.detailMeta.getText().isEmpty();
+                        boolean selectionCleared = v.table.getSelectionModel().getSelectedItem() == null;
+                        boolean dbCleared = afterCount == 0;
+                        boolean filesCleared = txtAfter == 0;
+                        boolean ok = dbCleared && filesCleared && listEmpty && detailEmpty && selectionCleared;
+                        System.out.println("[minutes-clear] before=" + before + " txtBefore=" + txtBefore
+                                + " after=" + afterCount + " txtAfter=" + txtAfter
+                                + " dbCleared=" + dbCleared + " filesCleared=" + filesCleared
+                                + " listEmpty=" + listEmpty + " detailEmpty=" + detailEmpty
+                                + " selectionCleared=" + selectionCleared + " ok=" + ok);
+                        if (ok) {
+                            snapshot("12_minutes_clear");
+                        }
+                        exitAfter(300);
                     });
                 });
             }
@@ -344,6 +344,20 @@ public final class DemoDriver {
                 Platform.exit();
             }
         });
+    }
+
+    private static long countMinutesTxt() {
+        Path dir = AppConfig.mediaDir().resolve("minutes");
+        if (!Files.isDirectory(dir)) {
+            return 0;
+        }
+        try (var stream = Files.list(dir)) {
+            return stream.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".txt"))
+                    .count();
+        } catch (Exception e) {
+            return -1;
+        }
     }
 
     private static void runRecordingManagerDemo() {

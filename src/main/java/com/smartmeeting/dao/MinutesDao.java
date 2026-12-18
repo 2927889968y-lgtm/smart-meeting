@@ -57,6 +57,13 @@ public class MinutesDao {
         return searchByKeyword("");
     }
 
+    /** 清空会议纪要表，返回被删除的记录数。 */
+    public int deleteAll() throws SQLException {
+        try (Connection c = DBUtil.getConnection(); Statement st = c.createStatement()) {
+            return st.executeUpdate("DELETE FROM minutes");
+        }
+    }
+
     public Optional<MeetingMinutes> findByMeetingId(int meetingId) throws SQLException {
         String sql = "SELECT mi.*, m.start_time, m.host_name FROM minutes mi LEFT JOIN meeting m ON mi.meeting_id=m.id WHERE mi.meeting_id=? ORDER BY mi.id DESC LIMIT 1";
         try (Connection c = DBUtil.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {

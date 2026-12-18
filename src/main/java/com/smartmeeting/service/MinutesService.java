@@ -128,4 +128,32 @@ public class MinutesService {
             throw new BusinessException("加载会议纪要失败：" + e.getMessage());
         }
     }
+
+    /**
+     * 真正清空会议纪要：删除 minutes 表中的全部记录，并同步删除本地纪要文本文件。
+     * 会议记录与录制文件不受影响，返回被删除的数据库纪要条数。
+     */
+    public int clearAll() {
+        int deleted;
+        try {
+            deleted = minutesDao.deleteAll();
+        } catch (SQLException e) {
+            throw new BusinessException("清空会议纪要失败：" + e.getMessage());
+        }
+        Path dir = AppConfig.mediaDir().resolve("minutes");
+        if (Files.isDirectory(dir)) {
+            try (java.util.stream.Stream<Path> stream = Files.list(dir)) {
+                stream.filter(Files::isRegularFile)
+                        .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".txt"))
+                        .forEach(p -> {
+                            try {
+                                Files.deleteIfExists(p);
+                            } catch (IOException ignored) {
+                            }
+                        });
+            } catch (IOException ignored) {
+            }
+        }
+        return deleted;
+    }
 }

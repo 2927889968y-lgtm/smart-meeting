@@ -61,6 +61,17 @@
     -fx-cursor: hand;
 }
 .ghost-btn:hover { -fx-border-color: #2563EB; -fx-text-fill: #2563EB; }
+.danger-ghost-btn {
+    -fx-background-color: white;
+    -fx-border-color: #FCA5A5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #DC2626;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+}
+.danger-ghost-btn:hover { -fx-border-color: #DC2626; -fx-background-color: #FEF2F2; -fx-text-fill: #B91C1C; }
 .danger-btn {
     -fx-background-color: #DC2626;
     -fx-background-radius: 8;

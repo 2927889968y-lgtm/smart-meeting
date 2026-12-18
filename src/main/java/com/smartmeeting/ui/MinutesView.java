@@ -8,7 +8,9 @@ import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TableColumn;
@@ -24,6 +26,7 @@ import javafx.scene.layout.VBox;
 import java.io.File;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 /** 会议纪要模块：关键字查询、纪要详情查看、导入录音生成纪要。 */
 public class MinutesView extends StackPane {
@@ -32,6 +35,7 @@ public class MinutesView extends StackPane {
 
     final TextField searchField = new TextField();
     final Button searchBtn = new Button("查询");
+    final Button resetBtn = new Button("重置");
     final Button clearBtn = new Button("清空");
     final Button importBtn = new Button("＋ 导入录音生成纪要");
     final Label msgLabel = new Label();
@@ -73,21 +77,15 @@ public class MinutesView extends StackPane {
         searchField.setOnAction(e -> doSearch());
         searchBtn.getStyleClass().add("primary-btn");
         searchBtn.setOnAction(e -> doSearch());
-        clearBtn.getStyleClass().add("ghost-btn");
-        clearBtn.setOnAction(e -> {
-            // BUG-005：清空必须显式复位搜索框、提示、选中项和右侧纪要正文，不能只依赖 reload() 刷新列表
-            searchField.clear();
-            msgLabel.setText("");
-            table.getSelectionModel().clearSelection();
-            showDetail(null);
-            reload();
-            table.scrollTo(0);
-        });
+        resetBtn.getStyleClass().add("ghost-btn");
+        resetBtn.setOnAction(e -> resetQuery());
+        clearBtn.getStyleClass().add("danger-ghost-btn");
+        clearBtn.setOnAction(e -> confirmClearAll());
         importBtn.getStyleClass().add("ghost-btn");
         importBtn.setOnAction(e -> openImportOverlay());
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
-        HBox searchBar = new HBox(10, searchField, searchBtn, clearBtn, sp, importBtn);
+        HBox searchBar = new HBox(10, searchField, searchBtn, resetBtn, clearBtn, sp, importBtn);
         searchBar.setAlignment(Pos.CENTER_LEFT);
 
         msgLabel.setMinHeight(18);
@@ -211,6 +209,57 @@ public class MinutesView extends StackPane {
         detailTitle.setText(m.getTitle());
         detailMeta.setText(meta);
         detailArea.setText(m.getContent());
+    }
+
+    /** 重置查询条件：清空搜索框、恢复全部纪要列表并清空右侧详情显示，不删除任何数据。 */
+    void resetQuery() {
+        searchField.clear();
+        msgLabel.setText("");
+        table.getSelectionModel().clearSelection();
+        showDetail(null);
+        reload();
+        table.scrollTo(0);
+        UiUtils.setSuccess(msgLabel, "已重置查询条件，恢复全部会议纪要");
+    }
+
+    /** 清空按钮：确认后真正删除数据库中的全部会议纪要与本地纪要文本文件。 */
+    private void confirmClearAll() {
+        int count;
+        try {
+            count = App.MINUTES_SERVICE.listAll().size();
+        } catch (RuntimeException e) {
+            UiUtils.setError(msgLabel, e.getMessage());
+            return;
+        }
+        if (count == 0) {
+            UiUtils.setError(msgLabel, "当前没有可清空的会议纪要");
+            return;
+        }
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("清空会议纪要");
+        alert.setHeaderText("此操作将删除全部会议纪要");
+        alert.setContentText("确定清空全部 " + count + " 条会议纪要吗？\n"
+                + "数据库中的纪要记录与本地纪要文本文件将被删除，操作不可恢复；会议记录与录制文件不受影响。");
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            doClearAll();
+        }
+    }
+
+    /** 执行真正的清空操作（供确认弹层与自动化验收调用）。 */
+    void doClearAll() {
+        try {
+            int deleted = App.MINUTES_SERVICE.clearAll();
+            searchField.clear();
+            msgLabel.setText("");
+            table.getSelectionModel().clearSelection();
+            showDetail(null);
+            reload();
+            table.scrollTo(0);
+            UiUtils.setSuccess(msgLabel, "已清空 " + deleted + " 条会议纪要（数据库记录与本地文本文件已删除）");
+        } catch (RuntimeException e) {
+            UiUtils.setError(msgLabel, "清空会议纪要失败：" + e.getMessage());
+        }
     }
 
     void doImport() {
