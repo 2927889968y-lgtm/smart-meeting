@@ -159,10 +159,10 @@ text(s, 0.8, 4.2, 8, 1.6, [
 s = add_slide()
 header(s, "CONTENTS", "汇报内容", 2)
 items = [("01", "项目概述与技术选型", "背景、目标、六大模块与技术栈"),
-         ("02", "团队分工与进度管理", "角色职责、AON 网络图与甘特图"),
+         ("02", "团队分工与进度管理", "角色职责、AON 网络图、甘特图与 Git 里程碑"),
          ("03", "系统设计", "总体架构、类图、用例图、时序图"),
-         ("04", "系统演示", "注册登录、会议录制、会员充值、纪要生成与查询"),
-         ("05", "测试与缺陷修复", "JUnit 16 项、25 条用例、BUG-001~005"),
+         ("04", "系统演示", "注册登录、会议录制、音视频录制、会员充值、纪要与查询"),
+         ("05", "测试与缺陷修复", "JUnit 16 项、25 条用例、15 场景、BUG-001~005"),
          ("06", "总结与展望", "项目成果、差异说明与改进方向")]
 for i, (n, t, d) in enumerate(items):
     col, row = i % 2, i // 2
@@ -176,14 +176,14 @@ footer(s)
 # ---------------------------------------------------------------- 3 项目概述
 s = add_slide()
 header(s, "01  PROJECT OVERVIEW", "项目概述：一站式智能会议桌面系统", 3)
-text(s, 0.65, 1.35, 12, 0.5, "面向中小企业与高校例会场景，把“会员管理—会议录制—屏幕共享—纪要生成—检索”整合到一个 JavaFX 桌面应用中。", size=15, color=GRAY)
+text(s, 0.65, 1.35, 12, 0.5, "面向中小企业与高校例会场景，把“会员管理—会议录制与屏幕共享—独立音视频录制管理—纪要生成与检索”整合到一个 JavaFX 桌面应用中。", size=15, color=GRAY)
 cards = [
     ("会议注册", "会员名称 / 联系方式 / 用户类型 / 开始与结束时间 / 创建时间入库；新用户 7 天体验期", BLUE),
     ("登录", "支持会员名称或手机号登录；SHA-256 密码摘要；成功后进入主工作台", BLUE),
-    ("会议模块", "FFmpeg DirectShow 采集摄像头与麦克风；支持“开启/关闭摄像头”、实时预览与分段拼接；gdigrab 屏幕共享；结束后自动保存 MP4", GREEN),
+    ("会议模块", "FFmpeg DirectShow 采集摄像头与麦克风；摄像头默认关闭、麦克风独立开关、实时预览与分段拼接；gdigrab 屏幕共享；结束后自动保存 MP4", GREEN),
+    ("音视频录制", "独立三模式：桌面+麦克风 / 摄像头+麦克风 / 仅麦克风；设备检测、实时计时、开始/停止；录制文件支持播放、定位、删除与目录管理", GREEN),
     ("会议会员", "月会员 30 天 ¥30 / 季度会员 90 天 ¥88 / 年会员 120 天 ¥128；模拟在线支付；有效期内到期时间顺延", AMBER),
-    ("会议纪要", "会议视频 → FFmpeg 提取 16kHz WAV → whisper.cpp 本地转写 → 繁转简 + 热词纠错 → 入库 MySQL + TXT 落盘", GREEN),
-    ("纪要查询", "按关键字对纪要标题与正文 LIKE 模糊检索；通配符转义按字面量匹配；空结果友好提示", BLUE),
+    ("会议纪要与查询", "会议视频 → 提取 16kHz WAV → whisper.cpp 转写 → 繁转简 + 热词纠错 → 入库 + TXT；支持关键字检索、重置与清空（删库并删 TXT）", BLUE),
 ]
 for i, (t, d, c) in enumerate(cards):
     col, row = i % 3, i // 3
@@ -203,8 +203,8 @@ s = add_slide()
 header(s, "02  TEAM & SCHEDULE", "团队分工：组长统筹 · 研发攻坚 · 测试闭环", 4)
 roles = [
     ("A 组长", "姚世雄", ["需求分析与项目计划", "网络图 / 甘特图 / 架构与 UML 设计", "会员、查询模块与主界面编码", "Git 版本管理与 GitHub 公开托管"], BLUE),
-    ("B 研发工程师", "闫泽韬", ["JDK、Maven、MySQL、FFmpeg、Whisper、Git 环境搭建", "数据库设计与 DAO 层", "会议录制、摄像头开关/实时预览、屏幕共享、Whisper 封装", "BUG-001~005 定位与修复"], GREEN),
-    ("C 测试工程师", "向标", ["测试策略与 25 条用例设计", "JUnit 16 项自动化测试执行", "界面验收与缺陷登记跟踪", "两轮回归复测与测试日志汇总"], AMBER),
+    ("B 研发工程师", "闫泽韬", ["JDK、Maven、MySQL、FFmpeg、Whisper、Git 环境搭建", "数据库设计与 DAO 层", "会议录制、摄像头默认关闭/麦克风开关、屏幕共享、独立音视频录制与文件管理、Whisper 封装", "BUG-001~005 定位与修复"], GREEN),
+    ("C 测试工程师", "向标", ["测试策略与 25 条用例设计", "JUnit 16 项自动化测试执行", "15 个界面验收场景与缺陷登记跟踪", "多轮回归复测与测试日志汇总"], AMBER),
 ]
 for i, (r, name, items, c) in enumerate(roles):
     x = 0.65 + i * 4.05
@@ -224,7 +224,7 @@ header(s, "02  SCHEDULE", "进度管理：AON 网络图 + 甘特图（8 天关�
 text(s, 0.65, 1.16, 12, 0.35, "计划周期 2026-12-11 ~ 2026-12-18；关键路径 A→B/C→D→E→F→G→H，总工期 8 天；B 系统设计与 C 环境/数据库并行。", size=13, color=GRAY)
 pic(s, os.path.join(FIG, "05_项目管理网络图.png"), 0.55, 1.58, w=7.35)
 pic(s, os.path.join(FIG, "06_项目管理甘特图.png"), 7.95, 1.58, w=5.05)
-text(s, 0.65, 6.35, 12.1, 0.7, "Git 里程碑：63449f2 初始化 → 071acd8 初始版本 → 735fbb3 修复 → fe351b8 静音检测 → 7db1937 文档图表 → 0f5f8d8 Git 配置 → d9b3f76 MySQL 说明 → 4801c2c 摄像头开关 → bb5f9ab README 分工；GitHub：github.com/2927889968y-lgtm/smart-meeting", size=11.5, color=GRAY)
+text(s, 0.65, 6.28, 12.1, 0.8, "Git 里程碑：63449f2 初始化 → 071acd8 初始版本 → 735fbb3 修复 → fe351b8 静音检测 → 7db1937 文档图表 → 0f5f8d8 Git 配置 → d9b3f76 MySQL 说明 → 4801c2c 摄像头开关 → bb5f9ab README 分工 → 02dbd70 清空复位 → 565b5c7 摄像头默认关闭 → 3edf1fc 麦克风开关 → 00dab9f 音视频录制与管理 → 05e17b4 纪要彻底清空；GitHub：github.com/2927889968y-lgtm/smart-meeting", size=11, color=GRAY)
 footer(s)
 
 # ---------------------------------------------------------------- 6 架构图
@@ -233,8 +233,8 @@ header(s, "03  SYSTEM DESIGN", "系统总体架构：四层分层、职责单一
 pic(s, os.path.join(FIG, "01_系统总体架构图.png"), 0.55, 1.45, w=8.35)
 text(s, 9.15, 1.55, 3.6, 0.4, "设计要点", size=18, color=NAVY, bold=True)
 bullets(s, 9.05, 2.05, 3.75, 4.4, [
-    ("表现层：", "LoginView / RegisterView / MainView / MeetingRoomView / MemberView / MinutesView 六个 JavaFX 视图"),
-    ("业务层：", "MemberService、MeetingService、MinutesService、FfmpegService、WhisperService"),
+    ("表现层：", "LoginView / RegisterView / MainView / MeetingRoomView / RecordingView / MemberView / MinutesView 七个 JavaFX 视图"),
+    ("业务层：", "MemberService、MeetingService、MinutesService、RecordingService、FfmpegService、WhisperService"),
     ("数据层：", "4 个 DAO + DBUtil，PreparedStatement 预编译防注入，schema.sql 自动建表"),
     ("实体层：", "Member、Meeting、MeetingMinutes、RechargeOrder、MembershipPlan 枚举"),
 ], size=12.5, gap=10)
@@ -245,8 +245,8 @@ s = add_slide()
 header(s, "03  SYSTEM DESIGN", "静态模型与动态模型：类图 & 时序图", 7)
 pic(s, os.path.join(FIG, "02_系统类图.png"), 0.45, 1.35, w=6.4)
 pic(s, os.path.join(FIG, "04_会议录制与纪要生成时序图.png"), 7.05, 1.55, w=5.9)
-text(s, 0.6, 6.45, 6.2, 0.6, "类图：UI → Service → DAO → Entity 依赖方向清晰，实体关系为 Member 1:* Meeting / RechargeOrder，Meeting 1:0..1 Minutes。", size=11, color=GRAY)
-text(s, 7.05, 6.15, 5.9, 0.8, "时序图：创建“进行中”会议 → 摄像头/桌面分段录制 + 屏幕共享 → q 收尾并拼接 MP4 → 提取 WAV → Whisper 转写 → 入库并落盘 TXT。", size=11, color=GRAY)
+text(s, 0.6, 6.45, 6.2, 0.6, "类图：UI → Service → DAO → Entity 依赖方向清晰，新增 RecordingView/RecordingService；实体关系为 Member 1:* Meeting / RechargeOrder，Meeting 1:0..1 Minutes。", size=11, color=GRAY)
+text(s, 7.05, 6.08, 5.9, 0.88, "时序图：创建“进行中”会议 → 摄像头（默认关闭）/麦克风开关切换 + 摄像头/桌面分段录制 + 屏幕共享 → q 收尾并拼接 MP4 → 提取 WAV → Whisper 转写 → 入库并落盘 TXT。", size=10.5, color=GRAY)
 footer(s)
 
 # ---------------------------------------------------------------- 8 注册登录+会员
@@ -267,16 +267,16 @@ footer(s)
 
 # ---------------------------------------------------------------- 9 会议演示
 s = add_slide()
-header(s, "04  DEMO", "功能演示（二）：会议录制、摄像头控制与屏幕共享", 9)
+header(s, "04  DEMO", "功能演示（二）：会议录制、摄像头/麦克风控制与屏幕共享", 9)
 pic(s, os.path.join(SHOT, "06_meeting_room.png"), 0.45, 1.3, w=6.0)
 pic(s, os.path.join(SHOT, "07_meeting_done.png"), 6.65, 1.3, w=6.0)
-text(s, 0.55, 5.12, 6.0, 0.4, "真实设备 XiaoMi WebCam / MCHOSE V9 PRO；摄像头可开关并实时预览", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
-text(s, 6.75, 5.12, 5.9, 0.4, "结束会议：MP4 自动保存（1.38MB）；静音录音被识别并提示，不产生幻觉纪要", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
+text(s, 0.55, 5.12, 6.0, 0.4, "摄像头默认关闭可手动开启；麦克风独立开关；支持桌面共享与实时预览", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
+text(s, 6.75, 5.12, 5.9, 0.4, "结束会议：MP4 自动保存；静音录音被识别并提示，不产生幻觉纪要", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
 rect(s, 0.65, 5.75, 12.05, 0.95, LIGHT)
 text(s, 0.9, 5.87, 11.6, 0.75, [
-    [("技术链路：", {"bold": True, "color": NAVY, "size": 13}), ("FFmpeg dshow 摄像头+麦克风（libx264 + AAC） → MJPEG 实时预览与开关切换 → 关闭时 gdigrab 桌面采集 → 分段 concat 拼接 → q 收尾 → 路径/时长入库", {"size": 12.5})],
-    [("修复记录：", {"bold": True, "color": RED, "size": 13}), ("移除 -shortest 解决视频仅 0.5 秒问题（BUG-004）；6 秒会议生成 1.38MB 视频 + 0.80MB 屏幕录制", {"size": 12.5})],
-], spacing=1.25)
+    [("技术链路：", {"bold": True, "color": NAVY, "size": 13}), ("FFmpeg dshow 摄像头+麦克风（libx264 + AAC）→ 摄像头默认关闭可手动开启、MJPEG 实时预览 → 麦克风独立开关/静音源保护 → 关闭摄像头时 gdigrab 桌面采集 → 分段 concat 拼接 → q 收尾入库", {"size": 12})],
+    [("修复记录：", {"bold": True, "color": RED, "size": 13}), ("移除 -shortest 解决视频仅 0.5 秒问题（BUG-004）；实测 6 秒会议正常生成会议视频与屏幕录制分段", {"size": 12})],
+], spacing=1.2)
 footer(s)
 
 # ---------------------------------------------------------------- 10 纪要演示
@@ -284,8 +284,8 @@ s = add_slide()
 header(s, "04  DEMO", "功能演示（三）：Whisper 纪要生成与关键字查询", 10)
 pic(s, os.path.join(SHOT, "08_minutes_imported.png"), 0.45, 1.3, w=6.05)
 pic(s, os.path.join(SHOT, "09_minutes_search.png"), 6.65, 1.3, w=6.05)
-text(s, 0.55, 5.12, 6.0, 0.4, "导入样例录音 → 转写生成 198 字简体纪要 → 入库 minutes 表并落盘 TXT", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
-text(s, 6.75, 5.12, 5.9, 0.4, "关键字“会员”命中 2 条纪要，按生成时间倒序展示；无结果时友好提示", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
+text(s, 0.55, 5.12, 6.0, 0.4, "导入样例录音 → 转写生成简体纪要 → 入库 minutes 表并落盘 TXT", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
+text(s, 6.75, 5.12, 5.9, 0.4, "按关键字对纪要标题与正文模糊检索并倒序展示；无结果时友好提示", size=11.5, color=DARK, align=PP_ALIGN.CENTER)
 rect(s, 0.65, 5.68, 12.05, 1.18, LIGHT)
 text(s, 0.9, 5.77, 11.6, 1.02, [
     [("处理管线：", {"bold": True, "color": NAVY, "size": 13}), ("MP4 → 16kHz 单声道 WAV → 时长 ≥1.5s & PCM 峰值 ≥200 校验 → whisper-cli（small-q5_1 模型）→ OpenCC 繁转简 → 领域热词纠错 → 中文标点整理", {"size": 12.5})],
@@ -294,9 +294,24 @@ text(s, 0.9, 5.77, 11.6, 1.02, [
 ], spacing=1.12)
 footer(s)
 
-# ---------------------------------------------------------------- 11 测试与修复
+# ---------------------------------------------------------------- 11 音视频录制演示
 s = add_slide()
-header(s, "05  TESTING", "测试与缺陷修复：从 15/16 到 16/16", 11)
+header(s, "04  DEMO", "功能演示（四）：独立音视频录制与录制文件管理", 11)
+pic(s, os.path.join(SHOT, "14_recording_manager.png"), 0.45, 1.3, w=8.05)
+text(s, 8.8, 1.35, 3.9, 0.35, "验收要点", size=16, color=NAVY, bold=True)
+bullets(s, 8.72, 1.85, 4.1, 4.3, [
+    ("三种模式：", "桌面+麦克风 / 摄像头+麦克风 / 仅麦克风，按当前活动状态切换"),
+    ("实时反馈：", "设备检测信息、录制计时、开始/停止；离开页面自动停止并保存"),
+    ("文件管理：", "扫描 runtime/media/recordings，展示类型/来源/大小/时间；支持播放、定位、删除确认、刷新与打开目录"),
+    ("验收结果：", "独立录制约 3 秒生成 m4a/mp4，列表计数与删除回归通过"),
+], size=11, gap=6)
+rect(s, 0.65, 6.38, 12.05, 0.62, LIGHT)
+text(s, 0.85, 6.46, 11.65, 0.5, "实现链路：RecordingView 负责模式切换、计时与文件表格交互；FfmpegService 录制 m4a/mp4；RecordingService 管理录制目录与文件（播放、定位、删除）；DemoDriver recording_manager 自动验收。", size=11, color=NAVY)
+footer(s)
+
+# ---------------------------------------------------------------- 12 测试与修复
+s = add_slide()
+header(s, "05  TESTING", "测试与缺陷修复：从 15/16 到 16/16", 12)
 # KPI 卡
 kpis = [("16", "JUnit 自动化用例", BLUE), ("25", "系统测试用例", GREEN), ("5", "发现并修复缺陷", AMBER), ("0", "遗留阻塞问题", SKY)]
 for i, (n, t, c) in enumerate(kpis):
@@ -334,25 +349,25 @@ for ri, row in enumerate(rows[1:]):
 rect(s, 0.65, 5.82, 12.05, 1.0, LIGHT)
 text(s, 0.9, 5.93, 11.6, 0.82, [
     [("第一轮：", {"bold": True, "color": NAVY, "size": 13}), ("Tests run: 16, Failures: 1 —— 通配符用例失败，界面验收发现 3 个缺陷", {"size": 12.5})],
-    [("最终回归：", {"bold": True, "color": GREEN, "size": 13}), ("Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 → BUILD SUCCESS；13 个界面验收场景全部通过（新增 BUG-005 清空回归）", {"size": 12.5})],
+    [("最终回归：", {"bold": True, "color": GREEN, "size": 13}), ("Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 → BUILD SUCCESS；15 个界面验收场景全部通过（新增 camera_toggle、mic_toggle、recording_manager、minutes_clear 回归）", {"size": 12})],
 ], spacing=1.2)
 footer(s)
 
-# ---------------------------------------------------------------- 12 AI 辅助与差异
+# ---------------------------------------------------------------- 13 AI 辅助与差异
 s = add_slide()
-header(s, "06  AI & DIFFERENCES", "AI 辅助开发与实现差异说明", 12)
+header(s, "06  AI & DIFFERENCES", "AI 辅助开发与实现差异说明", 13)
 text(s, 0.65, 1.35, 6.1, 0.4, "AI 辅助：提示词 → 结果 → 本地验证", size=17, color=NAVY, bold=True)
 bullets(s, 0.55, 1.85, 6.25, 4.9, [
     ("需求与架构：", "AI 给出分层包结构、Maven 依赖、四表 schema 与六大模块实现方案，小组按计划拆分落地"),
     ("环境搭建：", "FFmpeg 从 imageio-ffmpeg wheel 提取；模型经 hf-mirror.com 下载；版本管理由 SlikSVN 切换 Git 并迁移历史至 GitHub 公开仓库"),
     ("排错修复：", "AI 协助定位 LIKE 通配符、静音幻觉、中文模型路径、-shortest、纪要清空未删除数据五个缺陷，全部在本机复现并回归验证"),
-    ("文档交付：", "AI 辅助生成 6 张设计图、报告/会议记录排版；所有截图、测试日志、数据库与 Git 提交日志均为本地真实执行结果"),
+    ("文档交付：", "AI 辅助生成 6 张设计图、报告/会议记录排版；音视频录制管理界面与答辩 PPT 同步更新；所有截图、测试日志、数据库与 Git 提交日志均为本地真实执行结果"),
 ], size=12.5, gap=9)
 text(s, 7.1, 1.35, 5.7, 0.4, "与任务书 / 示例要求的差异", size=17, color=NAVY, bold=True)
 diffs = [
     ("AI 接口", "在线 Whisper OpenAI API → 本地 whisper.cpp + OpenAI Whisper 模型（离线、无 Key）"),
-    ("麦克风实录", "本机麦克风采为数字静音 → 增加检测提示，提供“导入录音生成纪要”通道验证真实链路"),
-    ("屏幕共享", "单机演示级：摄像头开关/实时预览 + gdigrab 录制 + Robot 预览（未实现 WebRTC 多端）"),
+    ("麦克风与录音", "本机麦克风采集为数字静音 → 麦克风开关 + 静音保护 + 检测提示；新增独立音视频录制与导入录音验证通道"),
+    ("屏幕共享", "单机演示级：摄像头默认关闭可手动开启、麦克风独立开关、gdigrab 录制 + Robot 预览（未实现 WebRTC 多端）"),
     ("在线支付", "按任务书允许采用模拟支付弹层，未接支付宝 / 微信真实 API"),
     ("进度计划", "未装 Project → Python Matplotlib 按 CPM 绘制 AON 网络图与甘特图（8 天）"),
 ]
@@ -364,16 +379,16 @@ for k, v in diffs:
     yy += 0.95
 footer(s)
 
-# ---------------------------------------------------------------- 13 总结
+# ---------------------------------------------------------------- 14 总结
 s = add_slide()
 rect(s, 0, 0, SW, SH, NAVY)
 rect(s, 0, 0, SW, 0.08, SKY)
 text(s, 0.9, 0.75, 11.6, 0.8, "项目总结与展望", size=36, color=WHITE, bold=True)
 rect(s, 0.93, 1.68, 1.4, 0.06, SKY)
 cols = [
-    ("项目成果", ["六大模块全部实现并通过真实验收", "16 项 JUnit 测试 + 25 条系统用例", "5 个缺陷修复并回归 16/16", "Git 提交历史 + GitHub 三人协作 + 6 张设计图"], GREEN),
-    ("亮点", ["FFmpeg 摄像头开关 + 实时预览 + 分段拼接", "FFmpeg 实机音视频与屏幕共享录制", "whisper.cpp 本地离线转写 + 热词纠错", "WAV 静音检测 + 分层架构与单元测试"], SKY),
-    ("不足与展望", ["本机麦克风静音，依赖导入录音验证", "未接云支付与云端大模型", "单机屏幕共享，未支持多端实时", "后续：接口抽象、WebRTC、音量显示"], AMBER),
+    ("项目成果", ["六大模块全部实现并通过真实验收（含独立音视频录制管理）", "16 项 JUnit + 25 条系统用例 + 15 个界面验收场景", "5 个缺陷修复并回归 16/16", "Git 提交历史 + GitHub 三人协作 + 6 张设计图"], GREEN),
+    ("亮点", ["FFmpeg 摄像头默认关闭 / 麦克风独立开关 / 实时预览 / 分段拼接", "会议录制 + 屏幕共享 + 独立三模式音视频录制与文件管理", "whisper.cpp 本地离线转写 + 热词纠错 + 纪要真正清空", "WAV 静音检测 + 分层架构与单元测试"], SKY),
+    ("不足与展望", ["本机麦克风采集为数字静音，依赖静音保护与导入录音验证", "录制文件使用系统默认播放器，未内嵌播放与剪辑", "单机屏幕共享，未支持多端实时；未接云支付与云端大模型", "后续：接口抽象、WebRTC、内嵌播放器与音量显示"], AMBER),
 ]
 for i, (t, items, c) in enumerate(cols):
     x = 0.9 + i * 4.05

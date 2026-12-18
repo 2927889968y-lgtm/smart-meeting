@@ -65,22 +65,24 @@ def fig_architecture():
         (73.0, 17.0, "表现层\nUI", "#F8FBFF", BLUE, BLUE, [
             ("LoginView\n登录界面", "账号/密码登录"),
             ("RegisterView\n会员注册", "名称/电话/类型/时间"),
-            ("MainView\n主工作台", "会议中心/纪要/会员"),
-            ("MeetingRoomView\n会议室", "倒计时/屏幕共享/录制"),
+            ("MainView\n主工作台", "会议/录制/纪要/会员"),
+            ("MeetingRoomView\n会议室", "摄像头/麦克风/共享/录制"),
+            ("RecordingView\n音视频录制", "独立录制/录制文件管理"),
             ("MemberView\n会员中心", "套餐/模拟支付/订单"),
-            ("MinutesView\n会议纪要", "关键字检索/详情/导入"),
+            ("MinutesView\n会议纪要", "检索/重置/清空/导入"),
         ]),
         (49.0, 19.0, "业务逻辑层\nService", "#F5FBF8", GREEN, GREEN, [
             ("MemberService", "注册校验 · 登录认证\nSHA-256 · 会员充值顺延"),
             ("MeetingService", "开始会议 · 结束会议\n会议记录持久化"),
-            ("MinutesService", "音频提取 → Whisper 转写\n纪要入库 + TXT 落盘"),
-            ("FfmpegService", "DirectShow 设备探测\n摄像头/麦克风/屏幕录制"),
+            ("MinutesService", "Whisper 纪要生成/查询\n纪要入库 + TXT + 清空"),
+            ("RecordingService", "录制文件扫描/统计\n录制目录安全管理"),
+            ("FfmpegService", "设备探测 · 音视频录制\n屏幕录制/音频提取"),
             ("WhisperService", "whisper.cpp 转写\nOpenCC 繁转简 + 热词纠错"),
         ]),
         (27.5, 16.5, "数据访问层\nDAO", "#FFFBF0", AMBER, AMBER, [
             ("MemberDao", "INSERT / findByAccount\nupdateMembership"),
             ("MeetingDao", "insert / updateEnd\nfindById / findByHost"),
-            ("MinutesDao", "insert / searchByKeyword\nLIKE 通配符转义"),
+            ("MinutesDao", "insert / searchByKeyword\ndeleteAll / 通配符转义"),
             ("OrderDao", "insert / findByMember\n充值订单查询"),
             ("DBUtil", "JDBC 连接管理\nschema.sql 自动建库建表"),
         ]),
@@ -102,12 +104,14 @@ def fig_architecture():
         n = len(items)
         left, right, gap = 15.5, 97.0, 1.6
         bw = (right - left - gap * (n - 1)) / n
+        title_fs = 9.8 if n <= 6 else 8.4
+        sub_fs = 7.8 if n <= 6 else 6.9
         for i, (t, sub) in enumerate(items):
             x = left + i * (bw + gap)
             rbox(ax, x, y + 2.0, bw, h - 4.0, fc="white", ec=ec, lw=1.0, r=1.0)
-            ax.text(x + bw / 2, y + h - 5.4, t, ha="center", va="center", fontsize=9.8,
+            ax.text(x + bw / 2, y + h - 5.4, t, ha="center", va="center", fontsize=title_fs,
                     fontweight="bold", color=NAVY)
-            ax.text(x + bw / 2, y + 5.6, sub, ha="center", va="center", fontsize=7.8, color=GRAY, linespacing=1.45)
+            ax.text(x + bw / 2, y + 5.6, sub, ha="center", va="center", fontsize=sub_fs, color=GRAY, linespacing=1.45)
 
     # 层间箭头
     for y1, y2, label in [(73.0, 68.0, "调用业务服务"), (49.0, 44.0, "DAO 数据访问"), (27.5, 22.5, "JDBC / ProcessBuilder / 文件 I/O")]:
@@ -164,12 +168,12 @@ def fig_class():
         ["+ start(Stage) : void", "+ showLogin(String) : void", "+ showMain(String) : void", "+ openMeetingRoom(Meeting,int) : void"], BLUE)
     cls(0.3, 12.32, 4.9, "LoginView / RegisterView", None, ["- accountField, passwordField : TextField", "- nameField, phoneField : TextField"],
         ["+ doLogin() : void", "+ doRegister() : void"], BLUE)
-    cls(0.3, 10.10, 4.9, "MainView", None, ["- contentPane : StackPane", "- minutesView : MinutesView", "- memberView : MemberView"],
+    cls(0.3, 10.10, 4.9, "MainView", None, ["- contentPane : StackPane", "- recordingView : RecordingView", "- minutesView / memberView"],
         ["+ showPage(String) : void", "+ openStartOverlay() : void", "+ doStartMeeting() : void"], BLUE)
-    cls(0.3, 7.45, 4.9, "MeetingRoomView", None, ["- meeting : Meeting", "- remaining, elapsed : int", "- recordFile, screenFile : Path"],
-        ["+ toggleScreenShare() : void", "+ endMeeting() : void", "- startRecording() : void"], BLUE)
+    cls(0.3, 7.45, 4.9, "MeetingRoomView / RecordingView", None, ["- meeting : Meeting / - modeBox : ComboBox", "- recordFile, screenFile, currentOutput : Path", "- remaining, elapsed : int / - timer : Timeline"],
+        ["+ toggleCamera() / toggleMic() : void", "+ toggleScreenShare() / endMeeting() : void", "+ RecordingView: start/stop/reload()"], BLUE)
     cls(0.3, 4.80, 4.9, "MemberView / MinutesView", None, ["- selectedPlan : MembershipPlan", "- items : ObservableList<MeetingMinutes>"],
-        ["+ openPayment(MembershipPlan) : void", "+ doPay() : void", "+ doSearch() : void", "+ doImport() : void"], BLUE)
+        ["+ openPayment / doPay / doSearch / doImport", "+ resetQuery() / doClearAll() : void"], BLUE)
     cls(0.3, 2.15, 4.9, "DemoDriver", None, ["（验收脚本，--demo=xxx 驱动真实界面）"],
         ["+ run(String) : void", "+ snapshot(String) : void"], GRAY, "#F8FAFC")
 
@@ -179,9 +183,9 @@ def fig_class():
     cls(6.0, 12.05, 5.4, "MeetingService", None, ["- meetingDao : MeetingDao"],
         ["+ startMeeting(title,host) : Meeting", "+ endMeeting(m,duration,video,screen,audio): Meeting", "+ listByHost(hostId) : List<Meeting>"], GREEN, "#F0FDF4")
     cls(6.0, 9.45, 5.4, "MinutesService", None, ["- minutesDao, meetingDao : Dao", "- ffmpegService : FfmpegService", "- whisperService : WhisperService"],
-        ["+ generateFromMeeting(meeting,video) : MeetingMinutes", "+ importAudio(host,title,file) : MeetingMinutes", "+ search(keyword) : List<MeetingMinutes>"], GREEN, "#F0FDF4")
+        ["+ generateFromMeeting(meeting,video) : MeetingMinutes", "+ importAudio(host,title,file) : MeetingMinutes", "+ search(keyword) : List<MeetingMinutes>", "+ clearAll() : int"], GREEN, "#F0FDF4")
     cls(6.0, 6.65, 5.4, "FfmpegService", None, ["- recordProcess, screenProcess : Process", "record DeviceInfo(videos, audios)"],
-        ["+ detectDevices() : DeviceInfo", "+ startRecording(out,cam,mic,log) : void", "+ startScreenRecording(out,log) : void", "+ stopRecording() / extractWav(in,out)"], GREEN, "#F0FDF4")
+        ["+ detectDevices() : DeviceInfo", "+ startRecording() / startAudioRecording()", "+ startScreenRecording() / stopRecording()", "+ extractWav(in,out) / toWav(source,wav)"], GREEN, "#F0FDF4")
     cls(6.0, 3.8, 5.4, "WhisperService / AppConfig", None, ["+ formatTranscript(raw) : String", "OpenCC 繁转简 + LEXICON 热词纠错", "WAV data 块解析 · 静音/时长检测"],
         ["+ transcribe(wav) : String", "+ AppConfig.ffmpeg() / whisperModel() / mediaDir()"], GREEN, "#F0FDF4")
 
@@ -190,7 +194,7 @@ def fig_class():
         ["（PreparedStatement 预编译防注入）"], AMBER, "#FFFBEB")
     cls(12.2, 12.75, 4.9, "MeetingDao", None, ["+ insert(Meeting) : int", "+ updateEnd(Meeting) : void", "+ findById / findByHost(hostId)"],
         ["（会议状态、录制文件路径持久化）"], AMBER, "#FFFBEB")
-    cls(12.2, 10.50, 4.9, "MinutesDao", None, ["+ insert(MeetingMinutes) : int", "+ searchByKeyword(keyword) : List", "+ findByMeetingId(meetingId)"],
+    cls(12.2, 10.50, 4.9, "MinutesDao", None, ["+ insert(MeetingMinutes) : int", "+ searchByKeyword(keyword) : List", "+ findByMeetingId(meetingId)", "+ deleteAll() : int"],
         ["（LIKE 关键字转义 % _ \\）"], AMBER, "#FFFBEB")
     cls(12.2, 8.25, 4.9, "OrderDao / DBUtil", None, ["+ OrderDao.insert / findByMember", "+ DBUtil.getConnection() : Connection", "+ DBUtil.initSchema() : void"],
         ["（执行 /db/schema.sql 自动建表）"], AMBER, "#FFFBEB")
@@ -327,7 +331,7 @@ def fig_sequence():
         (1, 0, 1, 81.5, "输入会议主题/时长，点击“发起会议”", "-"),
         (2, 1, 2, 77.3, "startMeeting(title, host) : Meeting", "-"),
         (3, 2, 6, 73.6, "INSERT meeting(status=进行中)", "-"),
-        (4, 1, 3, 69.9, "startRecording(mp4, 摄像头, 麦克风) / toggleCamera() 开关与实时预览", "-"),
+        (4, 1, 3, 69.9, "startRecording(mp4, 摄像头/桌面, 麦克风) / 开关切换分段", "-"),
         (5, 3, 1, 66.2, "FFmpeg 启动 DirectShow 采集进程", "--"),
         (6, 1, 1, 62.5, "self: Timeline 倒计时 05:00 → 00:00", "-"),
         (7, 0, 1, 58.8, "点击“开始屏幕共享”", "-"),
