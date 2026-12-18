@@ -121,7 +121,7 @@ public class FfmpegService {
         cmd.addAll(List.of("-map", "0:v:0", "-map", "1:a:0",
                 "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1",
                 "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-r", "15",
-                "-c:a", "aac", "-b:a", "128k", outFile.toString()));
+                "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", outFile.toString()));
         if (useCamera && frameSink != null) {
             // 同一路摄像头输入额外输出 MJPEG 预览流，避免第二个进程抢占摄像头设备
             cmd.addAll(List.of("-map", "0:v:0",

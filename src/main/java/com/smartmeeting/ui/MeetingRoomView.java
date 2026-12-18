@@ -70,6 +70,7 @@ public class MeetingRoomView extends StackPane {
     final Label shareBadge = new Label("● 屏幕共享中 · FFmpeg 正在录制桌面");
     final Label cameraBadge = new Label("● 摄像头实时预览");
     final Button cameraBtn = new Button("开启摄像头");
+    final Button micBtn = new Button("关闭麦克风");
     final Button shareBtn = new Button("开始屏幕共享");
     final Button endBtn = new Button("结束会议并生成纪要");
     final ProgressIndicator progress = new ProgressIndicator();
@@ -84,7 +85,9 @@ public class MeetingRoomView extends StackPane {
     private Robot robot;
     private MeetingMinutes generatedMinutes;
     private boolean cameraOn;
+    private boolean micOn;
     private boolean switchingCamera = false;
+    private boolean switchingMic = false;
     private final List<Path> recordParts = new ArrayList<>();
     private int recordPartSeq = 0;
     private Path currentRecordPart;
@@ -100,6 +103,7 @@ public class MeetingRoomView extends StackPane {
         camera = devices.defaultCamera();
         cameraOn = false; // 默认关闭摄像头，使用桌面采集 + 麦克风录制，由用户手动开启
         mic = devices.defaultMic();
+        micOn = mic != null; // 麦克风默认开启（如检测到设备），可在会议中手动开关
         String ts = java.time.LocalDateTime.now().format(TS);
         recordFile = AppConfig.mediaDir().resolve("recordings").resolve("meeting_" + meeting.getId() + "_" + ts + ".mp4");
         screenFile = AppConfig.mediaDir().resolve("recordings").resolve("meeting_" + meeting.getId() + "_" + ts + "_screen.mp4");
@@ -175,7 +179,7 @@ public class MeetingRoomView extends StackPane {
         audioSourceLabel.setWrapText(true);
         recStateLabel.getStyleClass().add("side-val-rec");
         videoSourceLabel.setText(camera != null && cameraOn ? "摄像头 · " + camera : (camera == null ? "桌面采集（未检测到摄像头，自动降级）" : "桌面采集（摄像头已关闭）"));
-        audioSourceLabel.setText(mic != null ? "麦克风 · " + mic : "静音源（未检测到麦克风，自动降级）");
+        audioSourceLabel.setText(mic != null && micOn ? "麦克风 · " + mic : (mic == null ? "静音源（未检测到麦克风，自动降级）" : "静音源（麦克风已关闭）"));
         pathLabel.getStyleClass().add("side-key");
         pathLabel.setWrapText(true);
         pathLabel.setText("保存至：" + recordFile.getFileName());
@@ -195,6 +199,13 @@ public class MeetingRoomView extends StackPane {
             cameraBtn.setText("未检测到摄像头");
             cameraBtn.setDisable(true);
         }
+        micBtn.getStyleClass().add("share-btn");
+        micBtn.setOnAction(e -> toggleMic());
+        updateMicUi();
+        if (mic == null) {
+            micBtn.setText("未检测到麦克风");
+            micBtn.setDisable(true);
+        }
         shareBtn.getStyleClass().add("share-btn");
         shareBtn.setOnAction(e -> toggleScreenShare());
         endBtn.getStyleClass().add("end-btn");
@@ -205,7 +216,7 @@ public class MeetingRoomView extends StackPane {
         statusLabel.getStyleClass().add("status-bar");
         statusLabel.setWrapText(true);
         statusLabel.setMinHeight(36);
-        VBox recBox = new VBox(10, cameraBtn, shareBtn, endBtn, progress, statusLabel, pathLabel);
+        VBox recBox = new VBox(10, cameraBtn, micBtn, shareBtn, endBtn, progress, statusLabel, pathLabel);
         recBox.getStyleClass().add("side-box");
 
         Region sp = new Region();
@@ -240,9 +251,7 @@ public class MeetingRoomView extends StackPane {
         }
         try {
             startRecordSegment();
-            statusLabel.setText(cameraOn
-                    ? "录制中：FFmpeg 正在采集摄像头、麦克风并实时预览，会议结束后自动保存 MP4"
-                    : "录制中：FFmpeg 正在采集桌面与麦克风，会议结束后自动保存 MP4");
+            statusLabel.setText(recordingStatusText());
         } catch (Exception e) {
             recStateLabel.setText("● 录制启动失败");
             statusLabel.setText("录制启动失败：" + e.getMessage());
@@ -256,7 +265,7 @@ public class MeetingRoomView extends StackPane {
         recordParts.add(part);
         currentRecordPart = part;
         java.util.function.Consumer<byte[]> frameSink = cameraOn && camera != null ? this::onCameraFrame : null;
-        ffmpeg.startRecording(part, cameraOn ? camera : null, mic, msg -> Platform.runLater(() -> {
+        ffmpeg.startRecording(part, cameraOn ? camera : null, micOn ? mic : null, msg -> Platform.runLater(() -> {
             // 仅展示关键错误，避免刷屏
             if (msg.contains("Error") || msg.contains("failed") || msg.contains("No such")) {
                 statusLabel.setText(msg.length() > 90 ? msg.substring(0, 90) + "…" : msg);
@@ -282,12 +291,26 @@ public class MeetingRoomView extends StackPane {
         });
     }
 
+    private String recordingStatusText() {
+        String video = cameraOn ? "摄像头" : "桌面";
+        String audio = micOn ? "麦克风" : "静音源（麦克风已关闭）";
+        String preview = cameraOn ? "并实时预览" : "";
+        return "录制中：FFmpeg 正在采集" + video + "与" + audio + preview + "，会议结束后自动保存 MP4";
+    }
+
     void updateCameraUi() {
         cameraBtn.setText(cameraOn ? "关闭摄像头" : "开启摄像头");
         videoSourceLabel.setText(camera != null && cameraOn
                 ? "摄像头 · " + camera
                 : (camera == null ? "桌面采集（未检测到摄像头，自动降级）" : "桌面采集（摄像头已关闭）"));
         refreshPreviewState();
+    }
+
+    void updateMicUi() {
+        micBtn.setText(micOn ? "关闭麦克风" : "开启麦克风");
+        audioSourceLabel.setText(mic != null && micOn
+                ? "麦克风 · " + mic
+                : (mic == null ? "静音源（未检测到麦克风，自动降级）" : "静音源（麦克风已关闭）"));
     }
 
     private void refreshPreviewState() {
@@ -323,12 +346,13 @@ public class MeetingRoomView extends StackPane {
     }
 
     void toggleCamera() {
-        if (ending || switchingCamera || camera == null) {
+        if (ending || switchingCamera || switchingMic || camera == null) {
             return;
         }
         switchingCamera = true;
         final boolean targetOn = !cameraOn;
         cameraBtn.setDisable(true);
+        micBtn.setDisable(true);
         shareBtn.setDisable(true);
         endBtn.setDisable(true);
         statusLabel.setText("正在" + (targetOn ? "开启" : "关闭") + "摄像头，请稍候…");
@@ -345,6 +369,7 @@ public class MeetingRoomView extends StackPane {
                 return;
             }
             cameraBtn.setDisable(false);
+            micBtn.setDisable(false);
             shareBtn.setDisable(false);
             endBtn.setDisable(false);
             cameraOn = targetOn;
@@ -354,9 +379,15 @@ public class MeetingRoomView extends StackPane {
             updateCameraUi();
             try {
                 startRecordSegment();
-                statusLabel.setText(cameraOn
-                        ? "摄像头已开启：FFmpeg 正在采集摄像头、麦克风并实时预览"
-                        : "摄像头已关闭：已切换为桌面采集 + 麦克风录制");
+                if (cameraOn) {
+                    statusLabel.setText(micOn
+                            ? "摄像头已开启：FFmpeg 正在采集摄像头、麦克风并实时预览"
+                            : "摄像头已开启：FFmpeg 正在采集摄像头与静音源（麦克风已关闭）并实时预览");
+                } else {
+                    statusLabel.setText(micOn
+                            ? "摄像头已关闭：已切换为桌面采集 + 麦克风录制"
+                            : "摄像头已关闭：已切换为桌面采集 + 静音源录制");
+                }
             } catch (Exception ex) {
                 statusLabel.setText("切换摄像头失败：" + ex.getMessage());
             }
@@ -364,12 +395,71 @@ public class MeetingRoomView extends StackPane {
         task.setOnFailed(e -> {
             switchingCamera = false;
             cameraBtn.setDisable(false);
+            micBtn.setDisable(false);
             shareBtn.setDisable(false);
             endBtn.setDisable(false);
             Throwable ex = task.getException();
             statusLabel.setText("切换摄像头失败：" + (ex == null ? "未知错误" : ex.getMessage()));
         });
         Thread th = new Thread(task, "toggle-camera");
+        th.setDaemon(true);
+        th.start();
+    }
+
+    void toggleMic() {
+        if (ending || switchingMic || switchingCamera || mic == null) {
+            return;
+        }
+        switchingMic = true;
+        final boolean targetOn = !micOn;
+        cameraBtn.setDisable(true);
+        micBtn.setDisable(true);
+        shareBtn.setDisable(true);
+        endBtn.setDisable(true);
+        statusLabel.setText("正在" + (targetOn ? "开启" : "关闭") + "麦克风，请稍候…");
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() {
+                ffmpeg.stopRecording();
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> {
+            switchingMic = false;
+            if (ending) {
+                return;
+            }
+            cameraBtn.setDisable(false);
+            micBtn.setDisable(false);
+            shareBtn.setDisable(false);
+            endBtn.setDisable(false);
+            micOn = targetOn;
+            updateMicUi();
+            try {
+                startRecordSegment();
+                if (micOn) {
+                    statusLabel.setText(cameraOn
+                            ? "麦克风已开启：FFmpeg 正在采集摄像头、麦克风并实时预览"
+                            : "麦克风已开启：FFmpeg 正在采集桌面与麦克风");
+                } else {
+                    statusLabel.setText(cameraOn
+                            ? "麦克风已关闭：已切换为摄像头 + 静音源录制"
+                            : "麦克风已关闭：已切换为桌面采集 + 静音源录制");
+                }
+            } catch (Exception ex) {
+                statusLabel.setText("切换麦克风失败：" + ex.getMessage());
+            }
+        });
+        task.setOnFailed(e -> {
+            switchingMic = false;
+            cameraBtn.setDisable(false);
+            micBtn.setDisable(false);
+            shareBtn.setDisable(false);
+            endBtn.setDisable(false);
+            Throwable ex = task.getException();
+            statusLabel.setText("切换麦克风失败：" + (ex == null ? "未知错误" : ex.getMessage()));
+        });
+        Thread th = new Thread(task, "toggle-mic");
         th.setDaemon(true);
         th.start();
     }
@@ -464,7 +554,7 @@ public class MeetingRoomView extends StackPane {
 
     /** 结束会议：停止录制 -> 拼接摄像头切换分段 -> 保存会议 -> 提取音频 -> Whisper 生成纪要。 */
     void endMeeting() {
-        if (ending || switchingCamera) {
+        if (ending || switchingCamera || switchingMic) {
             return;
         }
         ending = true;
@@ -475,6 +565,7 @@ public class MeetingRoomView extends StackPane {
             previewTimeline.stop();
         }
         cameraBtn.setDisable(true);
+        micBtn.setDisable(true);
         shareBtn.setDisable(true);
         endBtn.setDisable(true);
         UiUtils.setVisible(progress, true);
@@ -534,6 +625,7 @@ public class MeetingRoomView extends StackPane {
             statusLabel.setText("结束会议失败：" + (ex == null ? "未知错误" : ex.getMessage()));
             ending = false;
             cameraBtn.setDisable(false);
+            micBtn.setDisable(false);
             endBtn.setDisable(false);
             shareBtn.setDisable(false);
         });

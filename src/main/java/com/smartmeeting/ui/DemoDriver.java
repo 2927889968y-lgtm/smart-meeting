@@ -89,6 +89,7 @@ public final class DemoDriver {
             }
             case "meeting" -> runMeetingDemo();
             case "camera_toggle" -> runCameraToggleDemo();
+            case "mic_toggle" -> runMicToggleDemo();
             case "minutes_import" -> {
                 loginDemo();
                 App.showMain("minutes");
@@ -274,6 +275,64 @@ public final class DemoDriver {
                                 return;
                             }
                             System.out.println("[camera-demo] PASS");
+                            room.endMeeting();
+                            waitUntil(() -> room.doneOverlay.isVisible(), 180000, () -> exitAfter(300));
+                        });
+                    });
+                });
+            } catch (RuntimeException ex) {
+                ex.printStackTrace();
+                Platform.exit();
+            }
+        });
+    }
+
+    private static void runMicToggleDemo() {
+        loginDemo();
+        App.showMain("dashboard");
+        after(700, () -> {
+            try {
+                Meeting m = App.MEETING_SERVICE.startMeeting("麦克风开关验收", App.getCurrentMember());
+                App.openMeetingRoom(m, 5);
+                after(3500, () -> {
+                    MeetingRoomView room = (MeetingRoomView) App.getStage().getScene().getRoot();
+                    boolean initialOk = !room.micBtn.isDisabled()
+                            && room.micBtn.getText().equals("关闭麦克风")
+                            && room.audioSourceLabel.getText().contains("麦克风");
+                    System.out.println("[mic-demo] initial btn=" + room.micBtn.getText()
+                            + " src=" + room.audioSourceLabel.getText() + " ok=" + initialOk);
+                    if (!initialOk) {
+                        System.err.println("[mic-demo] FAIL initial");
+                        Platform.exit();
+                        return;
+                    }
+                    room.toggleMic();
+                    after(3000, () -> {
+                        boolean offOk = room.micBtn.getText().equals("开启麦克风")
+                                && room.audioSourceLabel.getText().contains("麦克风已关闭")
+                                && room.statusLabel.getText().contains("麦克风已关闭");
+                        System.out.println("[mic-demo] after off btn=" + room.micBtn.getText()
+                                + " src=" + room.audioSourceLabel.getText()
+                                + " status=" + room.statusLabel.getText() + " ok=" + offOk);
+                        if (!offOk) {
+                            System.err.println("[mic-demo] FAIL off");
+                            Platform.exit();
+                            return;
+                        }
+                        room.toggleMic();
+                        after(3000, () -> {
+                            boolean onOk = room.micBtn.getText().equals("关闭麦克风")
+                                    && room.audioSourceLabel.getText().contains("麦克风")
+                                    && room.statusLabel.getText().contains("麦克风已开启");
+                            System.out.println("[mic-demo] after on btn=" + room.micBtn.getText()
+                                    + " src=" + room.audioSourceLabel.getText()
+                                    + " status=" + room.statusLabel.getText() + " ok=" + onOk);
+                            if (!onOk) {
+                                System.err.println("[mic-demo] FAIL on");
+                                Platform.exit();
+                                return;
+                            }
+                            System.out.println("[mic-demo] PASS");
                             room.endMeeting();
                             waitUntil(() -> room.doneOverlay.isVisible(), 180000, () -> exitAfter(300));
                         });
