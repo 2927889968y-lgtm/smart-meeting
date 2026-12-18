@@ -26,10 +26,15 @@ function Find-MySqlBin {
 
 $runtime = Find-Runtime
 $bin = Find-MySqlBin
-$myIni = Join-Path $runtime "mysql\my.ini"
+$mysqlDir = Join-Path $runtime "mysql"
+$myIni = Join-Path $mysqlDir "my.ini"
 $port = 3307
 $mysqladmin = Join-Path $bin "mysqladmin.exe"
 $mysqld = Join-Path $bin "mysqld.exe"
+
+if (-not (Test-Path -LiteralPath $myIni)) {
+    throw "MySQL config not found: $myIni"
+}
 
 $ready = $false
 try {
@@ -41,12 +46,23 @@ if ($ready) {
     exit 0
 }
 
-Start-Process -FilePath $mysqld -ArgumentList "--defaults-file=`"$myIni`"" -WindowStyle Hidden
-for ($i = 0; $i -lt 15; $i++) {
+# IMPORTANT: do not pass an absolute --defaults-file path containing Chinese characters.
+# MySQL on Windows truncates it and aborts with "Failed to open required defaults file".
+# Use a relative config name from the mysql directory; my.ini uses datadir=./data too.
+Start-Process -FilePath $mysqld -ArgumentList "--defaults-file=my.ini" -WorkingDirectory $mysqlDir -WindowStyle Hidden
+
+for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Seconds 1
     try {
         & $mysqladmin -h 127.0.0.1 -P $port -u root ping 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) { Write-Host "MySQL (port $port) started"; exit 0 }
     } catch { }
 }
-throw "MySQL was not ready within 15 seconds. Check $runtime\mysql\err.log"
+
+$errFile = Join-Path $mysqlDir "data\err.log"
+if (-not (Test-Path -LiteralPath $errFile)) { $errFile = Join-Path $mysqlDir "err.log" }
+$tail = ""
+if (Test-Path -LiteralPath $errFile) {
+    $tail = (Get-Content -LiteralPath $errFile -Tail 20 | Out-String)
+}
+throw "MySQL was not ready within 30 seconds. Check $errFile`n$tail"
